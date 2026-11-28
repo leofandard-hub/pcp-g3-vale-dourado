@@ -15,6 +15,8 @@ const fM = v => isFinite(v) ? 'R$ ' + nf(v / 1e6, 2) + ' mi' : '–';
 const fP = v => isFinite(v) ? nf(v * 100, 1) + '%' : '–';
 const fD = s => s ? s.split('-').reverse().join('/') : '–';
 const num = v => v === '' || v === null || v === undefined ? NaN : +String(v).replace(',', '.');
+// horas extras em branco no RDO contam como 0 (o formulário limpa os campos após cada lançamento)
+const numOu0 = v => { const n = num(v); return isNaN(n) ? 0 : n; };
 
 /* ---------------- acesso aos dados ---------------- */
 const NUMCOLS = new Set();
@@ -103,7 +105,7 @@ function histograma(data) {
 
 function rup(data) {
   const hh = {}, q = {};
-  rows('15_rdo_mao_de_obra').filter(r => r.data <= data).forEach(r => hh[r.id_atividade] = (hh[r.id_atividade] || 0) + num(r.horas_normais) + num(r.horas_extras));
+  rows('15_rdo_mao_de_obra').filter(r => r.data <= data).forEach(r => hh[r.id_atividade] = (hh[r.id_atividade] || 0) + num(r.horas_normais) + numOu0(r.horas_extras));
   rows('16_rdo_producao').filter(r => r.data <= data).forEach(r => q[r.id_atividade] = (q[r.id_atividade] || 0) + num(r.quantidade_executada));
   const L = ATIV().filter(a => a.rup_orcada_hh_un && hh[a.id_atividade] && q[a.id_atividade]).map(a => {
     const real = hh[a.id_atividade] / q[a.id_atividade];
@@ -114,7 +116,7 @@ function rup(data) {
   return { L, enc };
 }
 
-function hhTotal(data) { return rows('15_rdo_mao_de_obra').filter(r => r.data <= data).reduce((s, r) => s + num(r.horas_normais) + num(r.horas_extras), 0); }
+function hhTotal(data) { return rows('15_rdo_mao_de_obra').filter(r => r.data <= data).reduce((s, r) => s + num(r.horas_normais) + numOu0(r.horas_extras), 0); }
 
 /* ---------------- dashboard ---------------- */
 function kpi(l, v, cls = '', sub = '') { return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}${sub ? '<br>' + sub : ''}</div></div>`; }
