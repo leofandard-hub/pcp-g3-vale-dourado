@@ -90,5 +90,5 @@ Entradas de Raphael: ver seção no final.
 
 | # | Data | O que pediu à IA | O que a IA errou | Como corrigiu | Commit |
 |---|---|---|---|---|---|
-| 14 | | | | | |
+| 14 | 27/11 | "Leia a passagem do projeto e faça tudo o que puder do seu lado": extrair as tabelas da minha parte do kit da semana de campo num guia de lançamento e preparar fichas de estudo de D5, D6, D7, D9, D10 e D11. | Nas fichas, a IA escreveu 5 restrições removidas, mas o kit traz 6 (R029, R030, R066, R068, R070, R071). | Conferência dos totais (768,4 Hh e R$ 269.743,19 sem o INDIRETO) e recontagem linha a linha da tabela de restrições; ficha corrigida. | (esta PR) |
 | 15 | | | | | |
