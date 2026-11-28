@@ -18,11 +18,13 @@ const num = v => v === '' || v === null || v === undefined ? NaN : +String(v).re
 
 /* ---------------- acesso aos dados ---------------- */
 const NUMCOLS = new Set();
+// campos em que "vazio" no formulário quer dizer zero (ex.: dia sem hora extra)
+const ZERO_SE_VAZIO = new Set(['horas_extras']);
 function rows(t) {
   const base = G.tabelas[t] || [];
   const man = LANC.filter(l => l.tabela === t).map(l => {
     const r = { ...l.dados, _lanc: l.id, _autor: l.autor };
-    for (const k in r) if (NUMCOLS.has(t + '.' + k) && r[k] !== '') r[k] = num(r[k]);
+    for (const k in r) if (NUMCOLS.has(t + '.' + k)) { if (r[k] !== '') r[k] = num(r[k]); else if (ZERO_SE_VAZIO.has(k)) r[k] = 0; }
     return r;
   });
   return base.concat(man);
@@ -279,7 +281,7 @@ function renderForm() {
       const opts = c === 'id_atividade' ? ATIV().map(a => a.id_atividade) : vals.sort();
       return `<label>${c}<input name="${c}" list="dl_${c}"><datalist id="dl_${c}">${opts.map(o => `<option value="${o}">`).join('')}</datalist></label>`;
     }
-    return `<label>${c}<input name="${c}" ${isNum ? 'type="number" step="any"' : ''}></label>`;
+    return `<label>${c}<input name="${c}" ${isNum ? 'type="number" step="any"' : ''}${ZERO_SE_VAZIO.has(c) ? ' value="0"' : ''}></label>`;
   }).join('');
   renderLancTab();
 }
