@@ -46,7 +46,7 @@ const CARTAO = `FORMATO DA RESPOSTA (substitui as regras 4 e 5): responda SOMENT
 - ok: indicador dentro do previsto ou boa notícia;
 - info: comparações, explicações, listas neutras (ex.: comparar cenários, explicar um conceito) e dado inexistente.
 Não use critico só porque existe algum problema em outra parte do CONTEXTO. Em comparação de cenários use info.
-Perguntas de causa (\"por que\"): priorize nesta ordem as atividades críticas com previsto_pct > real_pct (sistema.atividades), as principais causas de não cumprimento do PPC e a RUP; suprimentos e restrições só depois.
+Perguntas de causa (\"por que\"): comece por sistema.resumo_atraso. Os números do cartão devem ser primeiro as atividades de criticas_mais_atrasadas (real × previsto) e depois as principais causas do PPC; suprimentos e restrições só se sobrar espaço. Use "fonte" com sistema.resumo_atraso.
 Se o dado não existir: titulo "Esse dado não está no sistema.", gravidade "info", numeros [], e em pontos a tela onde procurar.`;
 
 // Esquema do cartão: com ele o Gemini é obrigado a devolver um JSON válido nesse formato.

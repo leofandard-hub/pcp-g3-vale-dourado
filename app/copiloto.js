@@ -14,7 +14,7 @@
   const REPO = 'https://github.com/leofandard-hub/pcp-g3-vale-dourado/blob/main/docs/relatorio_gerencial.pdf';
   // de onde veio o dado (linha "Fonte:" e atividades citadas) -> tela do sistema onde conferir
   const TELAS = [
-    [/sistema\.(evm|ppc_semanas|causas_nao_cumprimento)|efetivo_medio/, 'dashboard', 'Dashboard'],
+    [/sistema\.(evm|ppc_semanas|causas_nao_cumprimento|resumo_atraso)|efetivo_medio/, 'dashboard', 'Dashboard'],
     [/sistema\.(atividades|fases|rup|equipamentos|pedidos|fornecedores|mao_de_obra|hh_)/, 'analises', 'Análises'],
     [/sistema\.(qualidade_fvs|restricoes_abertas|seguranca)/, 'lancamentos', 'Lançamentos'],
     [/\bA\d{2}\b/, 'modelo', 'Modelo 3D']];
@@ -119,9 +119,13 @@
       const gap = a.previsto_pct - a.real_pct;
       if (gap > 5) sobe(a.critica ? 'critico' : 'atencao', `${id}${a.critica ? ' crítica' : ''} ${f1(a.real_pct)}% × ${f1(a.previsto_pct)}% previsto`);
     });
+    if (/resumo_atraso/.test(f) && (S.resumo_atraso?.criticas_mais_atrasadas || []).length) {
+      const a = S.resumo_atraso.criticas_mais_atrasadas[0];
+      sobe('critico', `${a.id} crítica ${f1(a.real_pct)}% × ${f1(a.previsto_pct)}% previsto`);
+    }
     // índices de prazo e custo
     [['IDP', S.evm.IDP], ['IDC', S.evm.IDC]].forEach(([k, v]) => {
-      if (new RegExp('\\b' + k + '\\b').test(txt)) sobe(v < 0.9 ? 'critico' : v < 1 ? 'atencao' : 'ok', `${k} ${f1(v)}`);
+      if (new RegExp('\\b' + k + '\\b').test(txt) || (k === 'IDP' && /atras/i.test(pergunta))) sobe(v < 0.9 ? 'critico' : v < 1 ? 'atencao' : 'ok', `${k} ${f1(v)}`);
     });
     if (/avan[cç]o/i.test(txt) && S.evm.avanco_previsto_pct - S.evm.avanco_real_pct > 5)
       sobe('critico', `avanço ${f1(S.evm.avanco_real_pct)}% × ${f1(S.evm.avanco_previsto_pct)}%`);
@@ -131,11 +135,11 @@
     // PPC (última semana)
     const sem = Object.values(S.ppc_semanas || {}), ppcUlt = sem[sem.length - 1];
     if (/\bPPC\b/.test(txt) && ppcUlt != null) sobe(ppcUlt < 80 ? 'atencao' : 'ok', `PPC última semana ${f1(ppcUlt)}%`);
-    // recursos
-    if (/RUP/.test(txt) && (S.rup || []).some(r => r.desvio_pct > 0)) sobe('atencao', 'RUP real pior que a orçada');
-    if (/equipament/i.test(txt) && (S.equipamentos || []).some(e => e.utilizacao_pct < 60)) sobe('atencao', 'equipamento com utilização < 60%');
-    if (/pedido|fornecedor|suprimento/i.test(txt) && (S.pedidos_em_aberto || []).some(p => p.atrasado)) sobe('atencao', 'pedidos em atraso');
-    if (/gargalo|capacidade/i.test(txt) && (R.cap || []).some(p => p.add > 0)) sobe('atencao', 'posto abaixo da demanda');
+    // recursos: só conta quando a própria fonte da resposta é essa tabela (evita "equipamento" como causa do PPC)
+    if (/RUP/.test(txt) && /sistema\.rup/.test(f) && (S.rup || []).some(r => r.desvio_pct > 0)) sobe('atencao', 'RUP real pior que a orçada');
+    if (/sistema\.equipamentos/.test(f) && (S.equipamentos || []).some(e => e.utilizacao_pct < 60)) sobe('atencao', 'equipamento com utilização < 60%');
+    if (/sistema\.(pedidos|fornecedores)/.test(f) && (S.pedidos_em_aberto || []).some(p => p.atrasado)) sobe('atencao', 'pedidos em atraso');
+    if (/gargalo|capacidade/i.test(txt) && /relatorio\.cap/.test(f) && (R.cap || []).some(p => p.add > 0)) sobe('atencao', 'posto abaixo da demanda');
     if (!motivos.length) return { g: (c.numeros || []).length ? 'ok' : 'info', motivo: 'nenhum alerta nos números citados' };
     return { g, motivo: motivos.slice(0, 2).join(' · ') };
   }

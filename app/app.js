@@ -379,6 +379,13 @@ function contextoIA() {
     fases: porFase(c).map(f => ({ fase: f.fase, IDP: r2(f.VA / f.VP), IDC: r2(f.VA / f.CR), orcado_rs: r2(f.O) })),
     ppc_semanas: Object.fromEntries(p.ks.slice(-8).map(k => [k, pc(p.sem[k].c / p.sem[k].p)])),
     causas_nao_cumprimento: p.causas,
+    // resumo pronto para "por que está atrasada?": críticas mais atrasadas + principais causas do PPC
+    resumo_atraso: {
+      criticas_mais_atrasadas: c.at.filter(a => a.b.critica && a.pPlan - a.pReal > 0.05).sort((a, b) => (b.pPlan - b.pReal) - (a.pPlan - a.pReal)).slice(0, 3)
+        .map(a => ({ id: a.id_atividade, nome: a.nome_atividade, real_pct: pc(a.pReal), previsto_pct: pc(a.pPlan) })),
+      principais_causas_ppc: Object.entries(p.causas || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([causa, n]) => ({ causa, ocorrencias: n })),
+      IDP: r2(c.IDP)
+    },
     rup: rup(data).L.map(x => ({ id: x.id, encarregado: x.enc, orcada: r2(x.orc), real: r2(x.real), desvio_pct: pc(x.desvio) })),
     hh_apontadas: r2(hhTotal(data)),
     lancamentos_semana_de_campo: LANC.length,
