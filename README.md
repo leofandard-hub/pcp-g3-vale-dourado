@@ -9,6 +9,8 @@ Packing house de manga com câmaras frias · Juazeiro · data de status 13/11/20
 ## Estrutura
 ```
 app/                     sistema web publicado (HTML/JS, Chart.js, Three.js)
+app/api/chat.js          função serverless da Vercel do copiloto de IA (chave só na Vercel)
+app/data/copiloto.json   números do relatório gerencial que o copiloto e o dashboard citam
 app/data/g3.json         histórico tratado + linha de base (gerado pelos scripts)
 dados/brutos/            30 CSV originais do pacote G3 (não editar)
 dados/tratados/          CSV após o tratamento
@@ -37,7 +39,7 @@ DICIONARIO.md            dicionário de dados do professor
 | Relatório gerencial (15 slides) | relatorio_gerencial.pdf (+ .pptx editável) |
 | Qualidade dos dados | qualidade-dos-dados.md |
 | Diário de prompts | diario-de-prompts.md |
-| Ficha do grupo | ficha_do_grupo.docx (preencher) |
+| Ficha do grupo | ficha_do_grupo.docx |
 | Conferência do caderno | conferencia_caderno.md (M1, M3, M4 do sistema) |
 | Kit da semana de campo | kit_semana_de_campo.pdf (parte Léo + parte Raphael) |
 | Guia do caderno (estudo, não entregar) | guia_caderno_M1-M6.pdf |
@@ -75,5 +77,20 @@ python scripts/calculos.py     # linha de base, caminho crítico, valor agregado
 | R8 Histograma real × previsto + absenteísmo | *Dashboard* + *Análises* |
 | R9 Suprimentos | *Análises* (pedidos atrasados, atraso por fornecedor) + alertas de data-limite |
 | R10 Equipamentos | *Análises* (disponibilidade, utilização, MTBF, MTTR por tipo) |
-| R11 Dashboard de uma tela com filtro por data | *Dashboard* + campo Data no topo |
-| R12 Modelo 3D | *Modelo 3D* (zonas da tabela 13, cor = avanço, controle de data, clique na zona) |
+| R11 Dashboard de uma tela com filtro por data | *Dashboard* + campo Data no topo; faixa de decisão (término sem ação × cenário recomendado) |
+| R12 Modelo 3D | *Modelo 3D* (zonas da tabela 13, 5 classes de cor por avanço, galpão montado atividade por atividade: sapatas A08, pilares A09, cobertura A10, fechamento A11, piso A12; moldura vermelha nas críticas atrasadas; controle de data até a data de status, animação, vista de cima, clique na zona) |
+
+## Semana de campo (09–13/11)
+Lançada pelas telas do sistema, cada integrante com o próprio nome: Léo (09–11/11 e plano semanal S46, 62 registros) e Raphael (12–13/11, suprimentos, FVS, restrições e custos, 80 registros). Os seis números de controle do dossiê conferem (aba *Dados e configuração*): 55.086,8 Hh e R$ 11.689.047,31 até 13/11/2026.
+
+## Copiloto de IA (opcional)
+Aba *Copiloto IA*: perguntas em linguagem natural sobre a obra.
+- A IA (Gemini, via `app/api/chat.js`) **não calcula**: recebe só os números que o sistema já calculou na data selecionada e os do relatório gerencial.
+- Resposta em cartão: veredito, até 4 números com barra previsto × realizado, 3 pontos e uma ação apoiada nos dados.
+- **Cor do cartão calculada pelo sistema** com regras fixas (crítico = atraso no caminho crítico, multa ou custo acima do orçado), com o motivo exibido.
+- **Verificador de números**: cada número e data da resposta é conferido com os dados enviados; se não for encontrado, aparece um aviso.
+- Perguntas de seguimento (memória das últimas 4 trocas), links para a tela onde conferir e botão *Gerar ata da semana*.
+- A chave fica na variável `GEMINI_API_KEY` da Vercel; nada no repositório. Histórico de erros e correções no `docs/diario-de-prompts.md`.
+
+## Fluxo de trabalho no GitHub
+Uma tarefa por branch, commit, pull request e merge na `main` (que republica o site). Pull requests #1 a #8, de Léo e Raphael.

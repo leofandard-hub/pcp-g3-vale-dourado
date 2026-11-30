@@ -119,6 +119,18 @@ function rup(data) {
 function hhTotal(data) { return rows('15_rdo_mao_de_obra').filter(r => r.data <= data).reduce((s, r) => s + num(r.horas_normais) + numOu0(r.horas_extras), 0); }
 
 /* ---------------- dashboard ---------------- */
+let REL = null; // números do relatório gerencial na data de status 13/11 (prazo previsto e cenários)
+const fMil = v => 'R$ ' + nf(v / 1e3, 1) + ' mil';
+// faixa de decisão no topo: o que acontece sem ação × recomendação do comitê (cenário 2)
+function faixaDecisao() {
+  if (!REL?.prazo || !REL?.cenarios) return '';
+  const P = REL.prazo, c2 = Object.entries(REL.cenarios).find(([k]) => k.startsWith('2'));
+  return `<div class="decisao">
+    <div class="sem"><span class="tag">Sem ação</span> término <b>${fD(P.fim_previsto)}</b> · <b>+${P.atraso_vs_contrato_du} du</b> após o contrato · multa <b>${fMil(P.multa_rs)}</b></div>
+    ${c2 ? `<div class="rec"><span class="tag">Recomendação</span> ${c2[0].replace(/^2\.\s*/, 'cenário 2 · ')}: término <b>${fD(c2[1].fim)}</b> · sem multa · custo adicional <b>${fMil(c2[1].custo_adicional)}</b></div>` : ''}
+    <div class="nota">previsão do relatório gerencial na data de status 13/11/2026</div>
+  </div>`;
+}
 function kpi(l, v, cls = '', sub = '') { return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}${sub ? '<br>' + sub : ''}</div></div>`; }
 const cl = (v, ok, w) => !isFinite(v) ? '' : v >= ok ? 'ok' : v >= w ? 'warn' : 'bad';
 
@@ -133,7 +145,9 @@ function renderDash() {
     kpi('Custo real (CR)', fM(c.CR), '', 'VA ' + fM(c.VA)) +
     kpi('Estimativa no término', fM(c.EAC), c.EAC > c.BAC ? 'bad' : 'ok', 'orçado ' + fM(c.BAC)) +
     kpi('PPC ' + (ult || ''), fP(ppcUlt), cl(ppcUlt, .8, .6)) +
-    kpi('Término linha de base', fD(fimBase), '', 'contrato 23/03/2027');
+    kpi('Término linha de base', fD(fimBase), '', 'contrato 23/03/2027') +
+    (REL?.prazo ? kpi('Término previsto sem ação', fD(REL.prazo.fim_previsto), 'bad', `+${REL.prazo.atraso_vs_contrato_du} du após o contrato · multa ${fMil(REL.prazo.multa_rs)}`) : '');
+  $('#decisao').innerHTML = faixaDecisao();
 
   // curva S mensal
   const meses = [...new Set(G.tabelas['11_calendario'].map(x => x.mes))].filter(m => m <= '2027-03');
@@ -451,8 +465,10 @@ function refresh() {
   if (tab === 'modelo') window.dispatchEvent(new Event('pcp:show3d'));
 }
 
+if (window.Chart) Chart.defaults.font.size = 13; // leitura no projetor
 (async function init() {
   G = await (await fetch('data/g3.json')).json();
+  try { REL = await (await fetch('data/copiloto.json')).json(); } catch { REL = null; }
   for (const [t, rs] of Object.entries(G.tabelas)) if (rs[0]) for (const k in rs[0]) if (rs.every(r => r[k] === null || typeof r[k] === 'number')) NUMCOLS.add(t + '.' + k);
   $('#formTabela').innerHTML = Object.entries(TELAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#autor').value = localStorage.getItem('pcp_autor') || '';
