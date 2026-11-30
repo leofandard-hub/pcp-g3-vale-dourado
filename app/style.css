@@ -95,3 +95,26 @@ button.ghost{background:#fff;color:#1f4d3a;border:1px solid #1f4d3a}
 .lgBarra{display:inline-block;width:34px;height:7px;background:#c9ced6;border-radius:4px;vertical-align:middle;position:relative;margin-right:3px}
 .lgBarra i{position:absolute;left:0;top:0;bottom:0;width:45%;background:#1f4d3a;border-radius:4px}
 .motivoCor{font-size:11px;color:#6b7385;margin:-6px 0 10px}
+
+/* ===== apresentação: faixa de decisão, leitura no projetor e menu lateral ===== */
+body{font-size:15px}
+.kpi .v{font-size:28px}.kpi .l{font-size:13px}.card h3{font-size:16px}
+nav .ic{margin-right:6px}
+.decisao{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.decisao>div{border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.4}
+.decisao .sem{background:#fdecea;border:1px solid #f1b8b0;color:#7b241c}
+.decisao .rec{background:#e6f4ea;border:1px solid #a9d8b8;color:#1b5e33}
+.decisao .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:4px;margin-right:6px;background:rgba(0,0,0,.08)}
+.decisao .nota{grid-column:1/-1;font-size:11px;color:#6b7385;padding:0 4px;background:none;border:0}
+@media (max-width:800px){.decisao{grid-template-columns:1fr}}
+@media (min-width:1100px){
+  body{display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+  header{grid-column:1/-1}
+  nav{flex-direction:column;gap:4px;padding:18px 12px;border-bottom:0;border-right:1px solid #dde1e6;position:sticky;top:0;align-self:start;height:100vh;box-sizing:border-box}
+  nav button{text-align:left;font-size:15px;padding:11px 14px;width:100%}
+  main{max-width:none;width:100%;box-sizing:border-box;min-width:0}
+}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.kpi .v{white-space:nowrap;font-size:26px}
+@media (min-width:1600px){.kpi .v{font-size:30px}}
+@media (max-width:1099px){nav{overflow-x:auto}nav button{flex:none;white-space:nowrap}}

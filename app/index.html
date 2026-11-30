@@ -26,17 +26,18 @@
 </header>
 
 <nav>
-  <button data-tab="dashboard" class="active">Dashboard</button>
-  <button data-tab="analises">Análises</button>
-  <button data-tab="lancamentos">Lançamentos</button>
-  <button data-tab="modelo">Modelo 3D</button>
-  <button data-tab="copiloto">Copiloto IA</button>
-  <button data-tab="config">Dados e configuração</button>
+  <button data-tab="dashboard" class="active"><span class="ic">📊</span>Dashboard</button>
+  <button data-tab="analises"><span class="ic">📈</span>Análises</button>
+  <button data-tab="lancamentos"><span class="ic">📝</span>Lançamentos</button>
+  <button data-tab="modelo"><span class="ic">🏗️</span>Modelo 3D</button>
+  <button data-tab="copiloto"><span class="ic">🤖</span>Copiloto IA</button>
+  <button data-tab="config"><span class="ic">⚙️</span>Dados e configuração</button>
 </nav>
 
 <main>
   <!-- R11 · DASHBOARD DE UMA TELA -->
   <section id="dashboard" class="tab active">
+    <div id="decisao"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid3">
       <div class="card"><h3>Curva S · VP × VA × CR (R$ mi)</h3><canvas id="chartS"></canvas></div>
