@@ -91,6 +91,7 @@
   }
   window.PCP_verificar = verificar; // usado nos testes
   window.PCP_gravidade = (...a) => gravidade(...a);
+  window.PCP_local = (...a) => respostaLocal(...a);
 
   /* ---------- apresentação visual ---------- */
   const COR = { critico: '🔴', atencao: '🟠', ok: '🟢', info: '🔵' };
@@ -182,6 +183,52 @@
     }).join('').replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
   }
 
+  /* ---------- plano B: respostas calculadas pelo próprio site (sem IA) ----------
+     Se a IA estiver fora do ar, as perguntas sugeridas (e parecidas) ainda recebem um cartão
+     montado direto dos números do sistema e do relatório. */
+  const br = (v, d = 0) => (+v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const dt = s => s ? s.split('-').reverse().join('/') : '';
+  function respostaLocal(q, ctx) {
+    const S = ctx.sistema, R = ctx.relatorio || {}, t = q.toLowerCase();
+    const crit = (n = 4) => S.atividades.filter(a => a.critica && a.previsto_pct - a.real_pct > 5)
+      .sort((a, b) => (b.previsto_pct - b.real_pct) - (a.previsto_pct - a.real_pct)).slice(0, n)
+      .map(a => ({ rotulo: `${a.id} ${a.nome}`, valor: br(a.real_pct, 1) + '%', detalhe: 'previsto ' + br(a.previsto_pct, 1) + '%', real_pct: a.real_pct, previsto_pct: a.previsto_pct }));
+    const cen = Object.entries(R.cenarios || {});
+    const c2 = cen.find(([k]) => k.startsWith('2'));
+    const rec = c2 ? `Cenário 2 (${c2[0].replace(/^2\.\s*/, '')}): término ${dt(c2[1].fim)}, sem multa, custo adicional R$ ${br(c2[1].custo_adicional, 2)}.` : '';
+    if (/cen[aá]rio/.test(t) && cen.length) return {
+      titulo: 'Cenário 2 tem o menor impacto total', fonte: 'relatorio.cenarios',
+      numeros: cen.map(([k, c]) => ({ rotulo: k, valor: dt(c.fim), detalhe: 'impacto total R$ ' + br(c.impacto_total, 2) })),
+      pontos: cen.map(([k, c]) => `${k.split(' ')[0]} custo adicional R$ ${br(c.custo_adicional, 2)}, multa R$ ${br(c.multa, 2)}.`), acao: rec };
+    if (/cr[ií]tica/.test(t)) return {
+      titulo: 'Atividades críticas abaixo do previsto', fonte: 'sistema.atividades',
+      numeros: crit(4), pontos: ['Atividades do caminho crítico: cada dia de atraso nelas atrasa o término da obra.'], acao: rec };
+    if (/gargalo|capacidade/.test(t) && R.cap) {
+      const g = [...R.cap].sort((a, b) => a.cap - b.cap)[0], dem = R.demanda_alvo_cx_dia;
+      return { titulo: `Gargalo: ${g.posto} ${g.nome}`, fonte: 'relatorio.cap',
+        numeros: [{ rotulo: `${g.posto} capacidade (cx/dia)`, valor: br(g.cap), detalhe: dem ? 'demanda ' + br(dem) : '' },
+                  { rotulo: 'recursos necessários', valor: br(g.nec), detalhe: 'projetados ' + br(g.proj) }],
+        pontos: R.cap.filter(p => p.add > 0).map(p => `${p.posto} precisa de ${br(p.add)} recurso(s) a mais: R$ ${br(p.inv, 2)}.`), acao: '' };
+    }
+    if (/rup|encarregad/.test(t) && S.rup?.length) {
+      const L = [...S.rup].sort((a, b) => b.desvio_pct - a.desvio_pct).slice(0, 3);
+      return { titulo: 'RUP real pior que a orçada', fonte: 'sistema.rup',
+        numeros: L.map(r => ({ rotulo: `${r.id} · ${r.encarregado}`, valor: '+' + br(r.desvio_pct, 1) + '%', detalhe: `RUP ${br(r.real, 2)} × orçada ${br(r.orcada, 2)}` })),
+        pontos: ['Desvio = quanto a RUP real ficou acima da orçada (mais Hh por unidade).'], acao: '' };
+    }
+    if (/multa|termin|quando/.test(t) && R.prazo) return {
+      titulo: `Sem ação, término em ${dt(R.prazo.fim_previsto)}`, fonte: 'relatorio.prazo',
+      numeros: [{ rotulo: 'término previsto', valor: dt(R.prazo.fim_previsto), detalhe: 'linha de base ' + dt(R.prazo.fim_linha_base) },
+                { rotulo: 'após o contrato (du)', valor: br(R.prazo.atraso_vs_contrato_du) },
+                { rotulo: 'multa', valor: 'R$ ' + br(R.prazo.multa_rs, 2) }],
+      pontos: [], acao: rec };
+    if (/por que|porque|atras/.test(t) && S.resumo_atraso) return {
+      titulo: 'Caminho crítico parado no piso e causas do PPC', fonte: 'sistema.resumo_atraso, sistema.evm',
+      numeros: S.resumo_atraso.criticas_mais_atrasadas.map(a => ({ rotulo: `${a.id} ${a.nome}`, valor: br(a.real_pct, 1) + '%', detalhe: 'previsto ' + br(a.previsto_pct, 1) + '%', real_pct: a.real_pct, previsto_pct: a.previsto_pct })),
+      pontos: [...S.resumo_atraso.principais_causas_ppc.map(c => `Causa ${c.causa}: ${c.ocorrencias} ocorrências no PPC.`).slice(0, 2), `IDP ${br(S.evm.IDP, 2)}.`], acao: rec };
+    return null;
+  }
+
   async function perguntar(modo) {
     const q = modo === 'ata' ? 'Ata semanal do Comitê de PCP' : $('#perguntaIA').value.trim();
     if (!q || !window.PCP?.contextoIA) return;
@@ -191,9 +238,10 @@
     caixa.innerHTML = `<div class="q">${esc(q)}</div><div class="a">…</div>`;
     if (modo !== 'ata') $('#perguntaIA').value = '';   // limpa ao enviar: o usuário já pode digitar a próxima
     $('#respostasIA').append(caixa); caixa.scrollIntoView({ block: 'nearest' });
+    let contexto = null;
     try {
       relatorio = relatorio || await (await fetch('data/copiloto.json')).json();
-      const contexto = { sistema: window.PCP.contextoIA(), relatorio };
+      contexto = { sistema: window.PCP.contextoIA(), relatorio };
       const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: q, contexto, modo, historico }) });
       const j = await r.json().catch(() => ({ erro: 'Copiloto indisponível neste endereço (a função /api/chat só roda na Vercel).' }));
       if (!r.ok || j.erro) throw new Error(j.erro || r.status);
@@ -207,8 +255,16 @@
         : `<div class="verif ok">✔ ${v.total ? `Os ${v.total} números da resposta conferem com os dados do sistema.` : 'Resposta sem números para conferir.'}</div>`);
       caixa.insertAdjacentHTML('beforeend', `<div class="meta">Gerado por IA (${esc(j.modelo)}) com os números do sistema em ${window.PCP.fD(contexto.sistema.data)} </div>` + links(texto));
     } catch (e) {
-      caixa.classList.add('erro');
-      caixa.querySelector('.a').textContent = String(e.message || e);
+      const local = contexto && modo !== 'ata' ? respostaLocal(q, contexto) : null;
+      if (local) {   // plano B: IA fora do ar, mas o sistema responde sozinho
+        const texto = textoDoCartao(local), v = verificar(texto, contexto);
+        caixa.querySelector('.a').innerHTML = htmlCartao(local, gravidade(local, contexto, q));
+        caixa.insertAdjacentHTML('beforeend', `<div class="verif ${v.faltando.length ? 'bad' : 'ok'}">${v.faltando.length ? '⚠ não encontrado: ' + v.faltando.map(esc).join(' · ') : '✔ Os ' + v.total + ' números conferem com os dados do sistema.'}</div>`
+          + `<div class="meta">IA indisponível agora: resposta montada pelo próprio sistema, sem IA, com os números de ${window.PCP.fD(contexto.sistema.data)}</div>` + links(texto));
+      } else {
+        caixa.classList.add('erro');
+        caixa.querySelector('.a').textContent = String(e.message || e) + ' · As perguntas sugeridas acima funcionam mesmo sem a IA.';
+      }
     }
     $('#btnIA').disabled = $('#btnAta').disabled = false; $('#btnIA').textContent = 'Perguntar';
   }

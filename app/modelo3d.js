@@ -10,6 +10,7 @@ const el = document.getElementById('view3d'), info = document.getElementById('in
 const slider = document.getElementById('slider3d'), label = document.getElementById('label3d');
 const glob = document.getElementById('global3d'), btnPlay = document.getElementById('play3d'), btnVista = document.getElementById('vista3d');
 let renderer, labelRenderer, scene, camera, controls, group, meshes = [], ready = false, inited = false, datas = [], timer = null, vistaTopo = false;
+let previsto = false; // false = avanço realizado (apontado); true = avanço previsto pela linha de base na mesma data
 
 // 5 classes de avanço, cores bem distintas
 const CLASSES = [[0.34, 0xe67e22], [0.67, 0xf4c430], [0.999, 0x8bc34a], [Infinity, 0x1e8449]];
@@ -67,9 +68,9 @@ function moldura(x, y, w, l, cor = 0xc0392b, t = 0.9) {   // contorno no chão (
   caixa(x - t, y - t, 0, w + 2 * t, t, 0.5, cor); caixa(x - t, y + l, 0, w + 2 * t, t, 0.5, cor);
   caixa(x - t, y, 0, t, l, 0.5, cor); caixa(x + w, y, 0, t, l, 0.5, cor);
 }
-function etiqueta(texto, p, atraso, x, y, alt) {
+function etiqueta(texto, p, atraso, x, y, alt, extra = '') {
   const d = document.createElement('div');
-  d.className = 'lbl3d' + (atraso ? ' atraso' : '');
+  d.className = 'lbl3d' + (atraso ? ' atraso' : '') + (extra ? ' ' + extra : '');
   d.innerHTML = `<b>${texto}</b>${p === undefined ? '' : ' ' + Math.round(p * 100) + '%'}`;
   const o = new CSS2DObject(d); o.position.set(x, alt, -y); group.add(o);
 }
@@ -80,7 +81,7 @@ function galpao(z, pa, ud) {
   const x0 = z.x_m, y0 = z.y_m, w = z.largura_x_m, l = z.comprimento_y_m, H = z.altura_m;
   arame(x0, y0, 0, w, l, H, 0x4a5263, 0.45);                                   // volume previsto
   const nP = 24;                                                                // A12 piso: faixas ao longo de x
-  for (let i = 0; i < N(pa.A12, nP); i++) caixa(x0 + i * w / nP, y0, 0, w / nP, l, 0.15, 0xaeb5bf, ud);
+  for (let i = 0; i < N(pa.A12, nP); i++) caixa(x0 + i * w / nP, y0, 0, w / nP, l, 0.3, 0x6f7782, ud);
   const xs = Array.from({ length: 11 }, (_, i) => x0 + i * w / 10), ys = [y0, y0 + l / 2, y0 + l];
   const pilares = xs.flatMap(x => ys.map(y => [x, y]));
   pilares.slice(0, N(pa.A08, pilares.length)).forEach(([x, y]) => caixa(x - 0.9, y - 0.9, 0, 1.8, 1.8, 0.5, 0x8d8d8d, ud));   // A08
@@ -105,8 +106,8 @@ function avancoZonas(c) {
   c.at.forEach(a => {
     if (!a.id_zona) return;
     const x = z[a.id_zona] = z[a.id_zona] || { s: 0, w: 0, ativ: [], atraso: false };
-    x.s += a.O * a.pReal; x.w += a.O; x.ativ.push(a);
-    if (a.b.critica && a.pPlan - a.pReal > 0.05) x.atraso = true;
+    x.s += a.O * (previsto ? a.pPlan : a.pReal); x.w += a.O; x.ativ.push(a);
+    if (!previsto && a.b.critica && a.pPlan - a.pReal > 0.05) x.atraso = true;
   });
   for (const k in z) z[k].p = z[k].s / z[k].w;
   return z;
@@ -115,7 +116,7 @@ function avancoZonas(c) {
 function mostrar(u) {
   const P = window.PCP;
   info.classList.remove('hidden');
-  info.innerHTML = `<button class="fechar" title="fechar">×</button><b>${u.id} · ${u.nome}</b><br>Avanço da zona: <b>${u.p === undefined ? 'sem atividades' : P.fP(u.p)}</b>` +
+  info.innerHTML = `<button class="fechar" title="fechar">×</button><b>${u.id} · ${u.nome}</b><br>Avanço ${previsto ? 'previsto' : 'realizado'} da zona: <b>${u.p === undefined ? 'sem atividades' : P.fP(u.p)}</b>` +
     (u.atraso ? '<br><span class="tag">crítica atrasada</span>' : '') +
     (u.ativ?.length ? '<table>' + u.ativ.map(a => `<tr><td>${a.id_atividade}${a.b.critica ? ' ★' : ''}</td><td>${a.nome_atividade.slice(0, 28)}</td><td><b>${P.fP(a.pReal)}</b></td><td class="hint">prev. ${P.fP(a.pPlan)}</td></tr>`).join('') + '</table><span class="hint">★ caminho crítico</span>' : '');
   info.querySelector('.fechar').onclick = () => info.classList.add('hidden');
@@ -127,8 +128,10 @@ function build() {
   const P = window.PCP, data = datas[Math.round(slider.value / 1000 * (datas.length - 1))];
   label.textContent = P.fD(data);
   const c = P.calc(data), Z = avancoZonas(c);
-  const pa = Object.fromEntries(c.at.map(a => [a.id_atividade, a.pReal]));
-  glob.textContent = 'avanço global ' + P.fP(c.VA / c.BAC) + ' · previsto ' + P.fP(c.VP / c.BAC);
+  const pa = Object.fromEntries(c.at.map(a => [a.id_atividade, previsto ? a.pPlan : a.pReal]));
+  glob.textContent = previsto ? 'PREVISTO pela linha de base · avanço global ' + P.fP(c.VP / c.BAC) + ' (realizado ' + P.fP(c.VA / c.BAC) + ')'
+                             : 'REALIZADO · avanço global ' + P.fP(c.VA / c.BAC) + ' · previsto ' + P.fP(c.VP / c.BAC);
+  glob.classList.toggle('prev', previsto); el.classList.toggle('modoPrev', previsto);
   group.clear(); meshes = [];
   for (const z of P.zonas()) {
     const zz = Z[z.id_zona], p = zz?.p, atraso = !!(zz?.atraso && p < 0.999);
@@ -136,13 +139,13 @@ function build() {
     const ud = { id: z.id_zona, nome: z.nome_zona, p, ativ: zz?.ativ, atraso };
     if (t === 'TERRENO') {
       caixa(x, y, -0.4, w, l, 0.4, (p ?? 0) >= 0.999 ? 0xe6e9e1 : 0xd8c9a8, ud);   // terraplenagem
-      etiqueta('Terreno', p, atraso, x + 14, y + l - 6, 1);
+      etiqueta('Terreno', p, atraso, x + w - 22, y + 6, 1);   // canto da frente, sempre visível
       continue;
     }
     if (t === 'EDIFICACAO') {
       galpao(z, pa, ud);
       if (atraso) moldura(x, y, w, l);
-      etiqueta('Galpão', p, atraso, x + w / 2, y + l, H + 4);
+      etiqueta('Galpão', p, atraso, x + 10, y + l, H + 13, 'grande');   // acima do canto de trás, longe das zonas internas
       continue;
     }
     const plano = H < 1.5;
@@ -159,7 +162,7 @@ function build() {
       if (h > 0.05) caixa(x + m, y + m, base + 0.12, w - 2 * m, l - 2 * m, h, corClasse(p), ud);
     }
     if (atraso) moldura(x + m, y + m, w - 2 * m, l - 2 * m);
-    etiqueta(z.id_zona, p, atraso, x + w / 2, y + l / 2, (plano ? 1 : H) + base + 1.5);
+    etiqueta(z.id_zona, p, atraso, x + w / 2, y + l / 2, (plano ? 1 : H) + base + 1.5, base ? 'mini' : '');
   }
 }
 
@@ -182,6 +185,9 @@ btnPlay.onclick = () => {
   if (+slider.value >= 1000) slider.value = 0;
   btnPlay.textContent = '❚❚ pausar';
   timer = setInterval(() => { slider.value = Math.min(1000, +slider.value + 8); build(); if (+slider.value >= 1000) stop(); }, 120);
+};
+document.getElementById('modo3d').onclick = e => {
+  previsto = !previsto; e.target.textContent = previsto ? 'Ver realizado' : 'Ver previsto'; e.target.classList.toggle('on', previsto); build();
 };
 btnVista.onclick = () => { init(); vistaTopo = !vistaTopo; vistaTopo ? cameraTopo() : camera3d(); btnVista.textContent = vistaTopo ? 'Vista 3D' : 'Vista de cima'; };
 document.getElementById('hoje3d').onclick = () => { stop(); setData(window.PCP.D()); build(); };

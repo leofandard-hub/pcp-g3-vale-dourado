@@ -118,3 +118,7 @@ nav .ic{margin-right:6px}
 .kpi .v{white-space:nowrap;font-size:26px}
 @media (min-width:1600px){.kpi .v{font-size:30px}}
 @media (max-width:1099px){nav{overflow-x:auto}nav button{flex:none;white-space:nowrap}}
+.lbl3d.mini{font-size:10px;padding:1px 4px;opacity:.95}.lbl3d.grande{font-size:13px;padding:3px 8px}
+#modo3d.on{background:#1f4d3a;color:#fff;border-color:#1f4d3a}
+.pill3d.prev{background:#1f4d3a;color:#fff}
+#view3d.modoPrev{outline:3px solid #1f4d3a;outline-offset:-3px}

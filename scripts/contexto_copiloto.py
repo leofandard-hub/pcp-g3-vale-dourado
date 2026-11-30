@@ -20,9 +20,11 @@ saida = {
         "equip": "equipamentos: utilização, dias parados e custo ocioso (R$)",
         "forn": "fornecedores: atraso médio (dias), pedidos atrasados hoje, valor (R$)",
         "atrasos": "atividades atrasadas: fim da linha de base × fim real ou previsto",
+        "demanda_alvo_cx_dia": "demanda-alvo da nova unidade em caixas por dia (D9)",
         "cenarios": "3 cenários de decisão com fim previsto, custo adicional, multa e impacto total (R$)",
     },
     **{k: v for k, v in rel.items() if k not in ("curvaS", "cen")},
+    "demanda_alvo_cx_dia": 42000,  # D9: demanda-alvo da nova unidade (2 turnos de 8 h)
     "cenarios": cen["cenarios"],
     "premissas_cenarios": cen.get("premissas", {}),
 }
