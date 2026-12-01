@@ -284,18 +284,35 @@ const TELAS = {
   '22_restricoes': 'Restrições (lookahead)', '23_inspecoes_qualidade': 'FVS (inspeção de serviço)',
   '24_ocorrencias_seguranca': 'Ocorrências de segurança', '20_custos_apropriados': 'Custos (apropriação)'
 };
+// rótulos legíveis dos campos (o nome técnico continua o mesmo nos dados)
+const ROTULO = { data: 'Data', id_atividade: 'Atividade', funcao: 'Função', efetivo_previsto: 'Efetivo previsto', efetivo_presente: 'Efetivo presente',
+  horas_normais: 'Horas normais', horas_extras: 'Horas extras', id_equipamento: 'Equipamento', id_material: 'Material', id_fornecedor: 'Fornecedor',
+  quantidade_executada: 'Quantidade executada', hh_retrabalho: 'Hh de retrabalho', observacao: 'Observação', id_pedido: 'Pedido', id_zona: 'Zona',
+  numero_falhas: 'Nº de falhas', valor_rs: 'Valor (R$)', codigo_eap: 'Código EAP', tipo_movimento: 'Tipo de movimento', id_pacote: 'Pacote',
+  meta_quantidade: 'Meta', quantidade_realizada: 'Realizado', concluido: 'Concluído?', causa_nao_cumprimento: 'Causa de não cumprimento',
+  id_restricao: 'Restrição', tipo_restricao: 'Tipo de restrição', id_inspecao: 'Inspeção (FVS)', itens_verificados: 'Itens verificados',
+  itens_reprovados: 'Itens reprovados', id_ocorrencia: 'Ocorrência', id_lancamento: 'Lançamento' };
+const rotulo = c => ROTULO[c] || (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_rs$/, ' (R$)').replace(/_du$/, ' (du)').replace(/_pct$/, ' (%)').replace(/_/g, ' ');
+// listas com código + nome (a pessoa escolhe pelo nome, o sistema grava o código)
+const NOMES = {
+  id_atividade: () => ATIV().map(a => [a.id_atividade, a.nome_atividade]),
+  funcao: () => G.tabelas['05_funcoes_mao_de_obra'].map(f => [f.funcao, f.nome_funcao]),
+  id_equipamento: () => G.tabelas['06_equipamentos'].map(e => [e.id_equipamento, e.descricao]),
+  id_material: () => G.tabelas['08_materiais'].map(m => [m.id_material, m.descricao]),
+  id_fornecedor: () => G.tabelas['10_fornecedores'].map(f => [f.id_fornecedor, f.nome_fornecedor]),
+  funcao_envolvida: () => G.tabelas['05_funcoes_mao_de_obra'].map(f => [f.funcao, f.nome_funcao])
+};
 function renderForm() {
   const t = $('#formTabela').value, base = G.tabelas[t];
   const cols = Object.keys(base[0]);
   $('#form').innerHTML = cols.map(c => {
     const vals = [...new Set(base.map(r => r[c]).filter(v => v !== null && v !== ''))];
-    const isNum = NUMCOLS.has(t + '.' + c);
-    if (c.startsWith('data')) return `<label>${c}<input type="date" name="${c}" value="${localStorage.getItem('pcp_ultima_data') || ''}"></label>`;
-    if (!isNum && vals.length && vals.length <= 40) {
-      const opts = c === 'id_atividade' ? ATIV().map(a => a.id_atividade) : vals.sort();
-      return `<label>${c}<input name="${c}" list="dl_${c}"><datalist id="dl_${c}">${opts.map(o => `<option value="${o}">`).join('')}</datalist></label>`;
-    }
-    return `<label>${c}<input name="${c}" ${isNum ? 'type="number" step="any"' : ''}></label>`;
+    const isNum = NUMCOLS.has(t + '.' + c), r = rotulo(c);
+    if (c.startsWith('data')) return `<label>${r}<input type="date" name="${c}" value="${c === 'data' ? localStorage.getItem('pcp_ultima_data') || '' : ''}"></label>`;
+    if (NOMES[c]) return `<label>${r}<input name="${c}" list="dl_${c}" placeholder="digite o código ou o nome"><datalist id="dl_${c}">${NOMES[c]().map(([v, n]) => `<option value="${v}">${v} · ${n}</option>`).join('')}</datalist></label>`;
+    if (!isNum && vals.length && vals.length <= 40)
+      return `<label>${r}<input name="${c}" list="dl_${c}"><datalist id="dl_${c}">${vals.sort().map(o => `<option value="${o}">`).join('')}</datalist></label>`;
+    return `<label>${r}<input name="${c}" ${isNum ? 'type="number" step="any"' : ''}${c === 'horas_extras' ? ' value="0"' : ''}></label>`;
   }).join('');
   renderLancTab();
 }
@@ -303,7 +320,7 @@ function renderLancTab() {
   const t = $('#formTabela').value, L = LANC.filter(l => l.tabela === t);
   const cols = Object.keys(G.tabelas[t][0]);
   $('#lancInfo').textContent = `(${L.length} lançado(s) · ${G.tabelas[t].length} do histórico)`;
-  $('#tabLanc').innerHTML = L.length ? '<tr><th></th><th>por</th>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>' +
+  $('#tabLanc').innerHTML = L.length ? '<tr><th></th><th>por</th>' + cols.map(c => `<th>${rotulo(c)}</th>`).join('') + '</tr>' +
     L.map(l => `<tr><td><button class="danger mini" data-id="${l.id}">x</button></td><td>${l.autor || ''}</td>` + cols.map(c => `<td>${l.dados[c] ?? ''}</td>`).join('') + '</tr>').join('')
     : '<tr><td>Nenhum lançamento nesta tela.</td></tr>';
   // apagar em dois cliques (sem janela de confirmação, que alguns navegadores bloqueiam)
@@ -321,8 +338,8 @@ $('#btnLancar').onclick = async e => {
   if ('data' in dados && !dados.data) { $('#formMsg').textContent = ' informe a data'; return; }
   if (dados.data) localStorage.setItem('pcp_ultima_data', dados.data);
   await salvar({ tabela: $('#formTabela').value, dados, autor });
-  $('#formMsg').textContent = ' ✓ lançado';
-  $('#form').querySelectorAll('input:not([type=date])').forEach(i => i.value = '');
+  $('#formMsg').innerHTML = ` <span class="okMsg">✓ lançado por ${autor} · ${TELAS[$('#formTabela').value]}</span>`;
+  $('#form').querySelectorAll('input:not([type=date])').forEach(i => i.value = i.name === 'horas_extras' ? '0' : '');
 };
 
 /* ---------------- R2 · persistência (Supabase REST) ---------------- */
