@@ -72,10 +72,13 @@ Object.assign(chartBase, { catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, d
 // 1 · capa
 pres.addSection({ title: 'Conclusão' });
 let s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Conclusão' });
-s.addText('Comitê de PCP', { x: 0.6, y: 0.6, w: 8.8, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
-s.addText('Packing house de manga sai em 07/05/2027 se nada mudar. Recomendamos recuperar o prazo.', { x: 0.6, y: 1.1, w: 8.6, h: 1.6, fontFace: THEME.headFontFace, fontSize: 30, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
-s.addText('Vale Dourado Frutas · Juazeiro (BA) · data de status 13/11/2026', { x: 0.6, y: 3.3, w: 8.6, h: 0.35, fontSize: 14, color: 'CFE0D6', margin: 0, isTextBox: true });
-s.addText('ENG037 · Planejamento e Controle da Produção · UFBA · Grupo 3: Léo Fandard e Raphael · Prof. Lucas Magalhães', { x: 0.6, y: 4.7, w: 8.6, h: 0.3, fontSize: 12, color: 'CFE0D6', margin: 0, isTextBox: true });
+// vídeo de abertura (manga em 3D, loop de 8 s) em tela cheia; o lado esquerdo do vídeo é escuro para o texto
+const VID = path.join(ROOT, 'docs/img/manga_abertura.mp4'), POSTER = path.join(ROOT, 'docs/img/manga_abertura_capa.png');
+if (fs.existsSync(VID)) s.addMedia({ type: 'video', path: VID, cover: 'image/png;base64,' + fs.readFileSync(POSTER).toString('base64'), x: 0, y: 0, w: 10, h: 5.625, objectName: 'video abertura' });
+s.addText('Comitê de PCP', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
+s.addText('Packing house de manga sai em 07/05/2027 se nada mudar. Recomendamos recuperar o prazo.', { x: 0.55, y: 1.05, w: 4.1, h: 2.3, fontFace: THEME.headFontFace, fontSize: 24, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
+s.addText('Vale Dourado Frutas · Juazeiro (BA) · data de status 13/11/2026', { x: 0.55, y: 3.5, w: 4.4, h: 0.5, fontSize: 13, color: 'CFE0D6', margin: 0, isTextBox: true });
+s.addText('ENG037 · Planejamento e Controle da Produção · UFBA · Grupo 3: Léo Fandard e Raphael · Prof. Lucas Magalhães', { x: 0.55, y: 4.6, w: 4.6, h: 0.55, fontSize: 11, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
 notas(s, 'LÉO', 20, 'Boa noite. Somos o comitê de PCP da obra da packing house da Vale Dourado, em Juazeiro. A conclusão já está aqui: se nada mudar, a obra termina em 07/05/2027, e recomendamos recuperar o prazo.', 'Data de status 13/11/2026; números do sistema publicado e dos scripts do repositório.');
 
 // 2 · conclusão
@@ -286,4 +289,8 @@ s.addText(`Sem decisão: término em ${dt(c1.fim)}, ${mil(c1.multa)} de multa e 
 s.addText('Números: sistema de PCP do grupo e scripts do repositório (tabela e filtro indicados em cada slide).', { x: 0.6, y: 4.7, w: 8.6, h: 0.3, fontSize: 11, color: 'CFE0D6', margin: 0, isTextBox: true });
 notas(s, 'LÉO', 20, 'Então a decisão que pedimos é esta. Agora vamos mostrar o sistema ao vivo e lançar o boletim surpresa.', 'Transição para a demo: Dashboard → Modelo 3D (Apresentar, clique em Câmaras frias, Ver previsto) → Lançamentos (boletim) → Copiloto IA.');
 
-pres.writeFile({ fileName: OUT }).then(async () => { await applyTheme(OUT, THEME); console.log('ok', OUT); });
+pres.writeFile({ fileName: OUT }).then(async () => {
+  await applyTheme(OUT, THEME);
+  require('child_process').execFileSync('python3', [path.join(__dirname, 'video_autoplay.py'), OUT], { stdio: 'inherit' });
+  console.log('ok', OUT);
+});
