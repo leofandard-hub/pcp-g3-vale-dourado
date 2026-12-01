@@ -17,7 +17,7 @@ const CLASSES = [[0.34, 0xff7043], [0.67, 0xffca28], [0.999, 0x9ccc65], [Infinit
 const corClasse = p => (p === undefined || p <= 0) ? 0xdfe4ea : CLASSES.find(([lim]) => p < lim)[1];
 const CURTO = { REC: 'Recepção', SEL: 'Seleção', HID: 'Hidrotérmico', EMB: 'Embalagem', EXP: 'Expedição', CAM: 'Câmaras frias',
   RES: 'Pré-resfriamento', APOIO: 'Apoio', UTIL: 'Utilidades', CANTEIRO: 'Canteiro', PATIO: 'Pátio', DOCAS: 'Docas' };
-const EX = 3;   // escala vertical ×3: os prédios têm 7–9 m num terreno de 205 m; sem exagero ficam achatados
+let EX = 3;   // escala vertical ×3 (botão alterna com a escala real ×1): os prédios têm 7–9 m num terreno de 205 m; sem exagero ficam achatados
 const tipo = z => String(z.tipo_zona).toUpperCase();
 const W = 205, L = 174.7, CX = W / 2, CZ = -L / 2;   // terreno (m); y da planta → −z do three.js
 const mats = {};
@@ -66,6 +66,12 @@ function caixa(x, y, base, w, l, h, cor, ud, op = 1, contorno = false) {
   }
   if (ud) { m.userData = ud; meshes.push(m); }
   return m;
+}
+const AZUL = 0x1565c0;
+// nível que a zona deveria ter atingido na data: placa azul translúcida com contorno forte
+function previstoNivel(x, y, alt, w, l) {
+  caixa(x, y, alt - 0.1, w, l, 0.2, AZUL, null, 0.25);
+  arame(x - 0.3, y - 0.3, alt - 0.15, w + 0.6, l + 0.6, 0.3, AZUL, 1);
 }
 // volume final previsto: caixa translúcida clara + arestas (mostra "quanto falta")
 function fantasma(x, y, base, w, l, h, ud) {
@@ -119,19 +125,27 @@ function avancoZonas(c) {
   c.at.forEach(a => {
     if (!a.id_zona) return;
     const x = z[a.id_zona] = z[a.id_zona] || { s: 0, w: 0, ativ: [], atraso: false };
-    x.s += a.O * (previsto ? a.pPlan : a.pReal); x.w += a.O; x.ativ.push(a);
+    x.s += a.O * (previsto ? a.pPlan : a.pReal); x.sp = (x.sp || 0) + a.O * a.pPlan; x.w += a.O; x.ativ.push(a);
     if (!previsto && a.b.critica && a.pPlan - a.pReal > 0.05) x.atraso = true;
   });
-  for (const k in z) z[k].p = z[k].s / z[k].w;
+  for (const k in z) { z[k].p = z[k].s / z[k].w; z[k].pp = z[k].sp / z[k].w; }
   return z;
 }
 
 function mostrar(u) {
-  const P = window.PCP;
+  const P = window.PCP, pc = v => Math.round(Math.max(0, Math.min(1, v || 0)) * 100);
   info.classList.remove('hidden');
-  info.innerHTML = `<button class="fechar" title="fechar">×</button><b>${u.id} · ${u.nome}</b><br>Avanço ${previsto ? 'previsto' : 'realizado'} da zona: <b>${u.p === undefined ? 'sem atividades' : P.fP(u.p)}</b>` +
-    (u.atraso ? '<br><span class="tag">crítica atrasada</span>' : '') +
-    (u.ativ?.length ? '<table>' + u.ativ.map(a => `<tr><td>${a.id_atividade}${a.b.critica ? ' ★' : ''}</td><td>${a.nome_atividade.slice(0, 28)}</td><td><b>${P.fP(a.pReal)}</b></td><td class="hint">prev. ${P.fP(a.pPlan)}</td></tr>`).join('') + '</table><span class="hint">★ caminho crítico</span>' : '');
+  const linhas = (u.ativ || []).map(a => {
+    const gap = pc(a.pPlan) - pc(a.pReal), late = gap > 5, crit = a.b.critica;
+    return `<div class="atv${late && crit ? ' critAtr' : ''}">
+      <div class="t"><b>${a.id_atividade}</b>${crit ? ' ★' : ''} ${a.nome_atividade.slice(0, 34)}</div>
+      <div class="bar"><i class="r" style="width:${pc(a.pReal)}%;background:#${corClasse(a.pReal).toString(16).padStart(6, '0')}"></i><i class="p" style="left:${pc(a.pPlan)}%"></i></div>
+      <div class="n">real <b>${P.fP(a.pReal)}</b> · previsto ${P.fP(a.pPlan)}${gap > 0 ? ` · <span class="${late ? 'neg' : ''}">−${gap} pts</span>` : ''}${a.encarregado ? ` · ${a.encarregado}` : ''}</div>
+    </div>`;
+  }).join('');
+  info.innerHTML = `<button class="fechar" title="fechar">×</button><b>${u.id} · ${u.nome}</b>
+    <div class="resumoZona">${previsto ? 'Previsto' : 'Realizado'}: <b>${u.p === undefined ? 'sem atividades' : P.fP(u.p)}</b>${u.atraso ? ' <span class="tag">crítica atrasada</span>' : ''}</div>
+    ${linhas}${u.ativ?.length ? '<span class="hint">barra = realizado · traço azul = previsto na data · ★ caminho crítico</span>' : ''}`;
   info.querySelector('.fechar').onclick = () => info.classList.add('hidden');
 }
 
@@ -147,7 +161,8 @@ function build() {
   glob.classList.toggle('prev', previsto); el.classList.toggle('modoPrev', previsto);
   group.clear(); meshes = [];
   for (const z of P.zonas()) {
-    const zz = Z[z.id_zona], p = zz?.p, atraso = !!(zz?.atraso && p < 0.999);
+    const zz = Z[z.id_zona], p = zz?.p, pp = zz?.pp, atraso = !!(zz?.atraso && p < 0.999);
+    const marca = !previsto && pp !== undefined && pp - (p || 0) > 0.02;   // mostrar onde a zona deveria estar
     const x = z.x_m, y = z.y_m, w = z.largura_x_m, l = z.comprimento_y_m, H = z.altura_m, t = tipo(z);
     const ud = { id: z.id_zona, nome: z.nome_zona, p, ativ: zz?.ativ, atraso };
     if (t === 'TERRENO') {
@@ -169,11 +184,17 @@ function build() {
       caixa(x + m, y + m, base, w - 2 * m, l - 2 * m, 0.1, 0xe4e7eb, ud);
       const f = Math.max(0, Math.min(1, p || 0));
       if (f > 0) caixa(x + m, y + m, base + 0.1, (w - 2 * m) * f, l - 2 * m, Math.max(Hz, 0.6), corClasse(p), ud, 1, true);
+      if (marca) {   // área que já deveria estar pronta: faixa azul translúcida do realizado até o previsto
+        const x1 = x + m + (w - 2 * m) * f, wp = (w - 2 * m) * (Math.min(1, pp) - f), hp = Math.max(Hz, 0.6);
+        caixa(x1, y + m, base + 0.1, wp, l - 2 * m, hp, AZUL, null, 0.22);
+        arame(x1, y + m, base + 0.1, wp, l - 2 * m, hp, AZUL, 1);
+      }
     } else {         // edificações e zonas de processo: bloco cheio até a altura proporcional ao avanço
       fantasma(x + m, y + m, base, w - 2 * m, l - 2 * m, Hz, ud);   // volume final (o que falta)
       caixa(x + m, y + m, base, w - 2 * m, l - 2 * m, 0.15, corClasse(p), ud);
       const h = Hz * Math.max(0, Math.min(1, p || 0));
       if (h > 0.05) caixa(x + m, y + m, base + 0.15, w - 2 * m, l - 2 * m, h, corClasse(p), ud, 1, true);
+      if (marca) previstoNivel(x + m, y + m, base + 0.15 + Hz * Math.min(1, pp), w - 2 * m, l - 2 * m);   // nível previsto
     }
     if (atraso) moldura(x + m, y + m, w - 2 * m, l - 2 * m);
     etiqueta(CURTO[z.id_zona] || z.id_zona, p, atraso, x + w / 2, y + l / 2, (plano ? 1.5 : H * EX) + base + 2, base ? 'mini' : '');
@@ -203,5 +224,13 @@ btnPlay.onclick = () => {
 document.getElementById('modo3d').onclick = e => {
   previsto = !previsto; e.target.textContent = previsto ? 'Ver realizado' : 'Ver previsto'; e.target.classList.toggle('on', previsto); build();
 };
+document.getElementById('escala3d').onclick = e => {
+  EX = EX === 3 ? 1 : 3; e.target.textContent = EX === 3 ? 'Escala real' : 'Altura ×3'; build();
+};
+// modo apresentação: câmera gira devagar; para no primeiro clique/arraste
+const btnApr = document.getElementById('apresentar3d');
+btnApr.onclick = () => { init(); controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.7; btnApr.classList.toggle('on', controls.autoRotate); };
+el.addEventListener('pointerdown', () => { if (controls?.autoRotate) { controls.autoRotate = false; btnApr.classList.remove('on'); } });
 btnVista.onclick = () => { init(); vistaTopo = !vistaTopo; vistaTopo ? cameraTopo() : camera3d(); btnVista.textContent = vistaTopo ? 'Vista 3D' : 'Vista de cima'; };
 document.getElementById('hoje3d').onclick = () => { stop(); setData(window.PCP.D()); build(); };
+window.PCP3D_mostrar = id => { const m = meshes.find(x => x.userData.id === id); if (m) mostrar(m.userData); };   // usado nos testes
