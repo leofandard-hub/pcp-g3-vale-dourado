@@ -83,7 +83,7 @@ notas(s, 'LÉO', 20, 'Boa noite. Somos o comitê de PCP da obra da packing house
 
 // 2 · conclusão
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusão' });
-s.addText('Recuperar o prazo custa R$ 266 mil e evita R$ 1,55 mi de multa e perda', { placeholder: 'title' });
+s.addText('Recuperar o prazo custa R$ 266 mil e reduz o impacto de R$ 1,81 mi para R$ 260 mil', { placeholder: 'title' });
 stat(s, 0.45, 1.15, 2.9, dt(c1.fim), `término se nada mudar: ${c1.atraso_contrato_du} du após o contrato (23/03/2027)`, C.accent3);
 stat(s, 3.55, 1.15, 2.9, dt(c2.fim), 'término com o cenário 2, 2 du antes do contrato', C.accent5);
 stat(s, 6.65, 1.15, 2.9, mil(c2.custo_adicional), 'custo adicional do cenário 2 (2º turno, apoio, F10)', C.text2);
@@ -109,7 +109,7 @@ s.addChart(pres.charts.BAR, J.fase.map(f => ({ name: f.fase, labels: [], values:
   { name: '% real', labels: FASES, values: J.fase.map(f => +(f.VA / f.O * 100).toFixed(1)) }] : [],
   { x: 0.45, y: 2.4, w: 9.1, h: 2.55, barDir: 'col', barGrouping: 'clustered', chartColors: [HX.accent4, HX.accent5], showLegend: true, legendPos: 't', showValue: true, dataLabelPosition: 'outEnd',
     dataLabelFormatCode: '0', valAxisMaxVal: 110, valAxisHidden: true, ...chartBase });
-fonte(s, 'valor agregado em 13/11 (Anexo D): tabelas 12, 16 e 20 + boletins da semana de campo; PPC: tabela 21 + B10.');
+fonte(s, 'sistema › Dashboard (Avanço por fase, PPC semanal) · valor agregado em 13/11 (Anexo D): tabelas 12, 16, 20 + boletins; PPC: tabela 21 + B10.');
 notas(s, 'LÉO', 45, 'Em 13/11 a obra fez 39% do que deveria ter feito 67%: o IDP é 0,59. O custo ainda está perto do orçado, IDC 0,95. O PPC das últimas semanas está bem abaixo da meta de 80%. Por fase, quem puxa o atraso é a estrutura e as instalações.', 'IDP = VA ÷ VP; IDC = VA ÷ CR; VP linear nos dias úteis; VA = avanço × custo orçado; CR sem INDIRETO (Anexo D). Os 6 números de controle do dossiê conferem no sistema.');
 
 
@@ -132,11 +132,11 @@ fonte(s, 'modelo 3D do sistema (aba Modelo 3D, botão Ver previsto); linha de ba
 // 5 · custo
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnóstico' });
 s.addText('O IDC de 0,95 esconde equipamento e mão de obra muito acima e R$ 14 mi ainda por gastar', { placeholder: 'title' });
-const cs = J.curvaS;
-s.addChart(pres.charts.LINE, [{ name: 'VP (planejado)', labels: cs.map(x => x[0].slice(2)), values: cs.map(x => x[1]) },
-  { name: 'VA (agregado)', labels: cs.map(x => x[0]), values: cs.map(x => x[2]) }, { name: 'CR (real)', labels: cs.map(x => x[0]), values: cs.map(x => x[3]) }],
+const cs = J.curvaS, mes = x => ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+x[0].slice(5) - 1] ;
+s.addChart(pres.charts.LINE, [{ name: 'VP (planejado)', labels: cs.map(mes), values: cs.map(x => x[1]) },
+  { name: 'VA (agregado)', labels: cs.map(mes), values: cs.map(x => x[2]) }, { name: 'CR (real)', labels: cs.map(mes), values: cs.map(x => x[3]) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, chartColors: [HX.accent4, HX.accent5, HX.accent3], lineSize: 3, lineDataSymbol: 'none', showLegend: true, legendPos: 'b',
-    valAxisTitle: 'R$ mi', showValAxisTitle: true, valAxisTitleFontSize: 11, ...chartBase });
+    valAxisTitle: 'R$ mi', showValAxisTitle: true, valAxisTitleFontSize: 11, catAxisTitle: 'fev/2026 → mar/2027', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const N = J.nat;
 destaque(s, mi(E.EAC), `estimativa no término: +${mi(E.EAC - E.O)} (+${br((E.EAC / E.O - 1) * 100, 1)}%) sobre o orçado`);
 linhas3(s, [['Onde estoura', `Equipamento IDC ${br(N.EQUIPAMENTO.IDC, 2)} (+${mil(N.EQUIPAMENTO.desvio)}) · mão de obra ${br(N.MAO_DE_OBRA.IDC, 2)} (+${mil(N.MAO_DE_OBRA.desvio)})`],
@@ -144,7 +144,7 @@ linhas3(s, [['Onde estoura', `Equipamento IDC ${br(N.EQUIPAMENTO.IDC, 2)} (+${mi
   ['Por fase', 'Canteiro e infraestrutura com IDC 0,86 (+R$ 179 mil); estrutura 0,95.']]);
 notas(s, 'LÉO', 45, 'No custo total estamos quase no orçado, IDC 0,95. Mas abrindo por natureza, equipamento e mão de obra estão bem acima, e o grosso do orçamento, as instalações e os equipamentos de processo, ainda nem começou a ser gasto. Projetamos R$ 29,6 milhões no término.',
   `IDC por natureza: material ${br(N.MATERIAL.IDC, 2)}, subcontrato ${br(N.SUBCONTRATO.IDC, 2)}. CR exclui INDIRETO; DIVERSOS reapropriados (Anexo D). EAC = BAC ÷ IDC.`);
-fonte(s, 'tabela 20 (naturezas exceto INDIRETO, DIVERSOS reapropriados) + B9; VA por natureza: tabela 12 × avanço (tabela 16).');
+fonte(s, 'sistema › Dashboard (Curva S) e Análises R5 · tabela 20 (sem INDIRETO, DIVERSOS reapropriados) + B9; VA: tabela 12 × avanço.');
 
 // 6–12 · achados
 pres.addSection({ title: 'Achados' });
@@ -161,7 +161,7 @@ linhas3(s, [['Causa', 'Equipe da empreiteira subdimensionada e parada por equipa
   ['Ação · dono', 'Cláusula de produtividade nas próximas empreitadas (A23). Suprimentos/Contratos.']]);
 notas(s, 'LÉO', 45, 'A RUP mede quantas horas-homem gastamos por unidade de serviço. Nas frentes da empreiteira de estrutura e cobertura, gastamos até 81% a mais do que o orçado. É isso que explica o atraso da estrutura.',
   `A09 ${br(J.rup.find(r => r.id === 'A09').real, 1)} Hh/t contra 35,2 orçados; ${br(rupL.reduce((a, r) => a + r.hh_excedente, 0))} Hh excedentes nas frentes de Lúcia Farias; 8 das 22 causas de não cumprimento dessas frentes são equipamento. RUP real = (Hh normais + extras) ÷ quantidade (tabelas 15 e 16).`);
-fonte(s, 'RUP real = (Hh normais + extras) ÷ qtd executada: tabelas 15 e 16 + B2–B6; RUP orçada: tabela 03.');
+fonte(s, 'sistema › Análises R7 (RUP) · RUP real = (Hh normais + extras) ÷ qtd executada: tabelas 15, 16 + B2–B6; orçada: tabela 03.');
 
 const heRel = J.he.rup_rel_com_HE / J.he.rup_rel_sem_HE - 1;
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
@@ -187,7 +187,7 @@ linhas3(s, [['Causa', 'Equipamento mobilizado antes da frente liberada e mantido
   ['Ação · dono', 'Mobilizar só com frente liberada; devolver PTAs; trocar o MUN-01. Eng. de equipamentos.']]);
 notas(s, 'RAPHAEL', 45, 'Os equipamentos ficam parados boa parte do tempo, mas a diária é paga por dia. O caso mais claro: as plataformas elevatórias esperando a telha da cobertura chegar. É dinheiro que sai sem produzir nada.',
   'Utilização média de 50% a 70%. MUN-01: 8 falhas e 18 dias sem operar. PTA-01 e PTA-02: 19 dias sem operar, 4 deles na semana de campo à espera de telha. Custo ocioso = horas ociosas ÷ 8 × diária (tabelas 17 e 06). Ver D5.');
-fonte(s, 'tabelas 17 (apontamento diário) e 06 (diária contratada) + B2–B6; custo ocioso = horas ociosas ÷ 8 × diária.');
+fonte(s, 'sistema › Análises R10 (Equipamentos) · tabelas 17 e 06 + B2–B6; custo ocioso = horas ociosas ÷ 8 × diária.');
 
 const fr = J.forn.slice().sort((a, b) => b.atraso_medio - a.atraso_medio).slice(0, 6);
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
@@ -196,11 +196,11 @@ s.addChart(pres.charts.BAR, [{ name: 'Atraso médio de entrega (du)', labels: fr
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent3], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.0', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
 destaque(s, `${br(fr[0].atraso_medio, 1)} du`, `atraso médio do ${fr[0].id_fornecedor} · ${fr[0].atrasados_hoje} pedidos vencidos em 13/11`);
 linhas3(s, [['Causa', `${J.ped_tardios} pedidos emitidos depois do lead time; sem diligenciamento.`],
-  ['Impacto', 'Cada du de atraso no caminho crítico custa R$ 49,2 mil.'],
+  ['Impacto', '5 pedidos vencidos travam A24 e A28–A31; cada du no caminho crítico custa R$ 49,2 mil.'],
   ['Ação · dono', 'Diligenciamento semanal e inspeção em fábrica do F10. Suprimentos.']]);
 notas(s, 'RAPHAEL', 45, 'O F10 fornece os equipamentos de processo, mais de 10 milhões em pedidos, e atrasa em média 11 dias úteis. Hoje ele tem pedidos vencidos de tanques, linha de seleção, portas e sensores, que vão virar críticos assim que o piso sair.',
   'F10 (R$ 10,3 mi em pedidos). A telha da A10 (F05) chegou 16 dias após a necessidade. Atraso = entrega × data prometida em dias úteis (tabelas 18 e 11); lead time: tabela 08. Ver D6.');
-fonte(s, 'tabela 18 (data prometida × entrega, dias úteis da tabela 11) e tabela 08 (lead time); B7.');
+fonte(s, 'sistema › Análises R9 (Atraso por fornecedor) · tabela 18 (prometida × entrega, du da tabela 11), tabela 08 (lead time); B7.');
 
 const pp = J.ppc_sem.slice(-14);
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
@@ -211,11 +211,11 @@ s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC', labels: pp.map(x => x
 const cz = J.ppc.causas;
 destaque(s, `${br(J.ppc.media_prim8 * 100, 0)}% → ${br(J.ppc.media_ult8 * 100, 0)}%`, 'PPC médio: 8 primeiras × 8 últimas semanas (meta 80%)');
 linhas3(s, [['Causa', `Pacotes planejados com restrição pendente (${J.restr_abertas} restrições abertas).`],
-  ['Impacto', 'Na S46, 226 m² de cobertura (caminho crítico) ficaram por fazer.'],
+  ['Impacto', 'Na S46, 226 m² de cobertura ficaram por fazer: ≈ 1 du no caminho crítico (≈ R$ 49 mil).'],
   ['Ação · dono', 'Lookahead de 6 semanas: só entra no plano pacote sem restrição. PCP.']]);
 notas(s, 'LÉO', 45, 'O PPC mede quanto do que planejamos na semana foi cumprido. No começo era 91%, hoje está abaixo de 40%. O motivo é que entram no plano pacotes que ainda têm restrição, como falta de serviço anterior ou de equipamento.',
-  `Causas de não cumprimento: equipamento ${cz.EQUIPAMENTO}, serviço anterior ${cz.SERVICO_ANTERIOR}, produtividade ${cz.PRODUTIVIDADE}. Pacote concluído = realizado ≥ 97% da meta (Anexo D). PPC S46 = 60% (B10). A25 entrou no plano da S46 sem serviço anterior liberado.`);
-fonte(s, 'tabela 21 + B10 (concluído = realizado ≥ 97% da meta), causas padronizadas por scripts/limpeza.py; tabela 22 + B8.');
+  `226 m² ÷ 250 m²/du (produção média da A10) ≈ 0,9 du; 1 du no caminho crítico = multa R$ 18,3 mil + ganho R$ 30,9 mil. Causas de não cumprimento: equipamento ${cz.EQUIPAMENTO}, serviço anterior ${cz.SERVICO_ANTERIOR}, produtividade ${cz.PRODUTIVIDADE}. Pacote concluído = realizado ≥ 97% da meta (Anexo D). PPC S46 = 60% (B10). A25 entrou no plano da S46 sem serviço anterior liberado.`);
+fonte(s, 'sistema › Dashboard (PPC semanal, Pareto das causas) · tabela 21 + B10 (concluído ≥ 97% da meta); tabela 22 + B8.');
 
 const q = J.qual;
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
@@ -239,10 +239,10 @@ s.addChart([{ type: pres.charts.BAR, data: [{ name: 'Capacidade (mil cx/dia)', l
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMinVal: 0, ...chartBase });
 destaque(s, `${br(pt03.cap / 42000 * 100, 0)}%`, `da demanda no hidrotérmico PT03 (${br(pt03.cap / 1000, 1)} mil de 42 mil cx/dia)`);
 linhas3(s, [['Causa', 'O projeto manteve os 4 tanques do site atual.'],
-  ['Impacto', 'No pico, 10 mil caixas por dia sem tratamento (24%).'],
+  ['Impacto', 'No pico, 10 mil cx/dia sem tratamento: ≈ R$ 7,4 mil de ganho perdido por du (24% de R$ 30,9 mil).'],
   ['Ação · dono', 'Pedir já 2 tanques + 1 paletizadora (R$ 1,23 mi; lead time 80 du). Eng. de processos.']]);
 notas(s, 'RAPHAEL', 50, 'Olhamos também a operação que a obra vai entregar. Com o OEE real do site atual, o tratamento hidrotérmico só processa três quartos da demanda de pico. Sem dois tanques a mais e uma paletizadora, a unidade nasce gargalada.',
-  'PT05 (paletização) 39,1 mil cx/dia. Embalagem superdimensionada: 28 estações para 19 necessárias. Capacidade = recursos × tempo disponível ÷ ciclo × OEE previsto; takt 1,234 s (Anexo D). Ver D9 e D10.');
+  'Ganho perdido no pico ≈ 24% × R$ 30,9 mil/du (proporcional à capacidade que falta). PT05 (paletização) 39,1 mil cx/dia. Embalagem superdimensionada: 28 estações para 19 necessárias. Capacidade = recursos × tempo disponível ÷ ciclo × OEE previsto; takt 1,234 s (Anexo D). Ver D9 e D10.');
 fonte(s, 'tabela 26 e Anexo D (takt 1,234 s; capacidade = recursos × tempo disponível ÷ ciclo × OEE previsto); D9.');
 
 // 13 · cenários
