@@ -139,3 +139,10 @@ nav .ic{margin-right:6px}
 .info3d .atv .n{font-size:11px;color:#4a5263;margin-top:3px}
 .info3d .atv .neg{color:#c62828;font-weight:600}
 .info3d .atv.critAtr{background:#fff5f5;border-left:3px solid #e53935;padding-left:6px}
+
+/* apresentação final */
+@media (min-width:1100px){main{margin:0}}   /* conteúdo colado no topo (margin:auto centralizava páginas curtas) */
+@media (max-width:1599px){.grid3{grid-template-columns:1fr 1fr}}
+.grid3 canvas{max-height:300px}
+.okMsg{background:#e6f4ea;color:#1b5e33;padding:4px 10px;border-radius:5px;font-weight:600}
+.mapform label{font-weight:600;font-size:13px}
