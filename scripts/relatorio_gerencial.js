@@ -72,7 +72,7 @@ Object.assign(chartBase, { catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, d
 // 1 · capa
 pres.addSection({ title: 'Conclusão' });
 let s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Conclusão' });
-// vídeo de abertura (manga em 3D, loop de 8 s) em tela cheia; o lado esquerdo do vídeo é escuro para o texto
+// spot de abertura (5 s: a manga gira, é cortada e se abre) em tela cheia; o lado esquerdo do vídeo é escuro para o texto
 const VID = path.join(ROOT, 'docs/img/manga_abertura.mp4'), POSTER = path.join(ROOT, 'docs/img/manga_abertura_capa.png');
 if (fs.existsSync(VID)) s.addMedia({ type: 'video', path: VID, cover: 'image/png;base64,' + fs.readFileSync(POSTER).toString('base64'), x: 0, y: 0, w: 10, h: 5.625, objectName: 'video abertura' });
 s.addText('Comitê de PCP', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });

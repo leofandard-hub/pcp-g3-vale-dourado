@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/libs/node_modules/three/build/three.module.js","three/addons/":"/libs/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Spot de 5 s: a manga gira com gotas escorrendo, é cortada e as metades se abrem mostrando a polpa.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 1920, H = 1080, DUR = 5, T_CORTE = 2.55;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H); R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.localClippingEnabled = true;
+document.body.appendChild(R.domElement);
+
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+const noise3 = (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x - ix, fy = y - iy, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz), L = (a, b, t) => a + (b - a) * t, c = (a, b, d) => hash(ix + a, iy + b, iz + d);
+  return L(L(L(c(0,0,0), c(1,0,0), u), L(c(0,1,0), c(1,1,0), u), v), L(L(c(0,0,1), c(1,0,1), u), L(c(0,1,1), c(1,1,1), u), v), w); };
+const fbm = (x, y, z) => noise3(x, y, z) * 0.5 + noise3(x * 2.03, y * 2.03, z * 2.03) * 0.3 + noise3(x * 4.1, y * 4.1, z * 4.1) * 0.2;
+const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+const easeOut = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+// ---------- fundo: preto-azulado com halo quente atrás da fruta (a manga laranja "salta") ----------
+const scene = new THREE.Scene();
+const bg = document.createElement('canvas'); bg.width = 1920; bg.height = 1080;
+{ const g = bg.getContext('2d'); g.fillStyle = '#0a1d1f'; g.fillRect(0, 0, 1920, 1080);
+  const halo = g.createRadialGradient(1250, 520, 20, 1200, 540, 1150);
+  halo.addColorStop(0, 'rgba(255,205,130,0.95)'); halo.addColorStop(0.18, 'rgba(235,140,50,0.6)'); halo.addColorStop(0.45, 'rgba(30,95,85,0.55)'); halo.addColorStop(0.8, 'rgba(10,40,40,0.35)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, 1920, 1080);
+  const vig = g.createRadialGradient(1100, 540, 300, 1000, 540, 1250); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = vig; g.fillRect(0, 0, 1920, 1080);
+  for (let i = 0; i < 1920 * 1080 / 40; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.025})`; g.fillRect(rnd() * 1920, rnd() * 1080, 1, 1); } }   // grão leve
+const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
+const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+
+const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+const key = new THREE.SpotLight(0xfff0dc, 70, 30, 0.6, 0.5, 1.6); key.position.set(-3.5, 5, 6); key.target.position.set(1.5, 0, 0); scene.add(key, key.target);
+const rim1 = new THREE.DirectionalLight(0xffc27a, 3.2); rim1.position.set(4, 2.5, -6); scene.add(rim1);     // contraluz quente (halo na borda)
+const rim2 = new THREE.DirectionalLight(0x9fd8ff, 1.6); rim2.position.set(-5, 1, -4); scene.add(rim2);
+const fill = new THREE.DirectionalLight(0xffe2b8, 0.5); fill.position.set(2, -2, 6); scene.add(fill);
+
+// ---------- forma ----------
+function deform(v) { let { x, y, z } = v; y *= 1.32; z *= 0.84;
+  x += 0.17 * (y * y) - 0.12; const yn = y / 1.32, b = 1 - 0.11 * yn * yn + 0.05 * yn; x *= b; z *= b; x += 0.07 * Math.pow(Math.max(0, -yn), 3);
+  return new THREE.Vector3(x, y, z); }
+const sph = (th, ph) => new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+function pontoNormal(th, ph) {   // posição e normal na superfície deformada (diferenças finitas)
+  const e = 1e-3, p = deform(sph(th, ph)), a = deform(sph(th + e, ph)).sub(p), b = deform(sph(th, ph + e)).sub(p);
+  return { p, n: new THREE.Vector3().crossVectors(b, a).normalize(), down: b.normalize() };
+}
+const geo = new THREE.SphereGeometry(1, 220, 160);
+{ const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const d = deform(new THREE.Vector3().fromBufferAttribute(p, i)); p.setXYZ(i, d.x, d.y, d.z); } geo.computeVertexNormals(); }
+
+// ---------- casca: textura equiretangular (gradiente vermelho→laranja→amarelo→verde, manchas e lenticelas) ----------
+const TW = 2048, TH = 1024, cc = document.createElement('canvas'); cc.width = TW; cc.height = TH;
+const bc = document.createElement('canvas'); bc.width = TW; bc.height = TH;
+{ const g = cc.getContext('2d'), img = g.createImageData(TW, TH), gb = bc.getContext('2d'), bimg = gb.createImageData(TW, TH);
+  const pal = [[0, [95, 120, 28]], [0.25, [205, 175, 30]], [0.48, [245, 150, 20]], [0.7, [226, 70, 28]], [1, [150, 14, 30]]];
+  const col = t => { for (let k = 1; k < pal.length; k++) if (t <= pal[k][0]) { const [t0, a] = pal[k - 1], [t1, b] = pal[k], u = (t - t0) / (t1 - t0); return a.map((x, i) => x + (b[i] - x) * u); } return pal[pal.length - 1][1]; };
+  for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+    const th = i / TW * Math.PI * 2, ph = j / TH * Math.PI, v = sph(th, ph);
+    const n = fbm(v.x * 2.4 + 5, v.y * 2.4, v.z * 2.4), n2 = fbm(v.x * 9, v.y * 9, v.z * 9);
+    let t = 0.42 + 0.4 * v.y + 0.3 * v.z + (n - 0.5) * 0.32;   // topo e um lado mais vermelhos
+    t = Math.min(1, Math.max(0, t));
+    let [r, gg, b] = col(t); const k = 0.95 + 0.08 * n2;
+    const len = hash(Math.floor(i / 3), Math.floor(j / 3), 7) > 0.992 ? 0.82 : 1;   // lenticelas
+    const o = (j * TW + i) * 4; img.data[o] = Math.min(255, r * k * len); img.data[o + 1] = Math.min(255, gg * k * len + (len < 1 ? 25 : 0)); img.data[o + 2] = Math.min(255, b * k * len + (len < 1 ? 15 : 0)); img.data[o + 3] = 255;
+    const bv = 128 + (n2 - 0.5) * 70 + (len < 1 ? -60 : 0); bimg.data[o] = bimg.data[o + 1] = bimg.data[o + 2] = bv; bimg.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); gb.putImageData(bimg, 0, 0); }
+// a esfera do three usa u = φ/2π começando em −x; ajusta a textura para bater com sph()
+const corT = new THREE.CanvasTexture(cc); corT.colorSpace = THREE.SRGBColorSpace; corT.anisotropy = 8; corT.wrapS = THREE.RepeatWrapping; corT.offset.x = 0.5; corT.repeat.x = -1;
+const bumpT = new THREE.CanvasTexture(bc); bumpT.wrapS = THREE.RepeatWrapping; bumpT.offset.x = 0.5; bumpT.repeat.x = -1;
+const cascaMat = plano => new THREE.MeshPhysicalMaterial({ map: corT, bumpMap: bumpT, bumpScale: 0.9, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28,
+  sheen: 0.35, sheenColor: new THREE.Color('#ffb070'), sheenRoughness: 0.5, clippingPlanes: [plano], side: THREE.DoubleSide });
+
+// ---------- polpa (face do corte) ----------
+const pp = document.createElement('canvas'); pp.width = pp.height = 1024;
+{ const g = pp.getContext('2d'), cx = 520, cy = 512;
+  const gr = g.createRadialGradient(cx, cy, 30, cx, cy, 560); gr.addColorStop(0, '#e86600'); gr.addColorStop(0.5, '#f38200'); gr.addColorStop(0.84, '#f89c12'); gr.addColorStop(0.95, '#efbf40'); gr.addColorStop(1, '#9c6a14');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 2200; i++) { const a = rnd() * 7, r0 = 140 + rnd() * 80, r1 = r0 + 100 + rnd() * 330;
+    g.strokeStyle = `rgba(${220 + rnd() * 35},${95 + rnd() * 70},0,${0.04 + rnd() * 0.09})`; g.lineWidth = 1 + rnd() * 2.2;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 1.3); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 1.3); g.stroke(); }
+  g.save(); g.translate(cx + 8, cy + 6); g.rotate(-0.1);
+  const sg = g.createRadialGradient(0, 0, 8, 0, 0, 175); sg.addColorStop(0, '#f8e7bd'); sg.addColorStop(0.72, '#ecd08a'); sg.addColorStop(1, '#d9962a');
+  g.fillStyle = sg; g.beginPath(); g.ellipse(0, 0, 112, 205, 0, 0, 7); g.fill(); g.restore();
+  for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,250,220,${0.04 + rnd() * 0.12})`; g.beginPath(); g.ellipse(rnd() * 1024, rnd() * 1024, 2 + rnd() * 9, 1 + rnd() * 5, rnd() * 3, 0, 7); g.fill(); } }
+const polpaT = new THREE.CanvasTexture(pp); polpaT.colorSpace = THREE.SRGBColorSpace;
+const ptsC = []; for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; const d = deform(new THREE.Vector3(Math.cos(a), Math.sin(a), 0)); ptsC.push(new THREE.Vector2(d.x, d.y)); }
+function tampa(sinal) {   // face cortada, levemente abaulada, virada para ±z
+  const g = new THREE.ShapeGeometry(new THREE.Shape(ptsC), 128); g.computeBoundingBox();
+  const bb = g.boundingBox, p = g.attributes.position, uv = g.attributes.uv, cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, rx = (bb.max.x - bb.min.x) / 2, ry = (bb.max.y - bb.min.y) / 2;
+  for (let i = 0; i < p.count; i++) { uv.setXY(i, (p.getX(i) - bb.min.x) / (2 * rx), (p.getY(i) - bb.min.y) / (2 * ry));
+    const q = Math.min(1, ((p.getX(i) - cx) / rx) ** 2 + ((p.getY(i) - cy) / ry) ** 2); p.setZ(i, sinal * 0.1 * (1 - q)); }
+  if (sinal < 0) g.scale(1, 1, 1), g.rotateY(Math.PI), g.scale(-1, 1, 1);   // espelha para a outra metade
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: polpaT, bumpMap: polpaT, bumpScale: 0.6, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.7, side: THREE.DoubleSide }));
+}
+
+// ---------- fruta: duas metades que, juntas, formam a manga inteira ----------
+const fruta = new THREE.Group(); scene.add(fruta);
+const metades = [-1, 1].map(s => {   // s = −1: metade z ≤ 0 ; s = +1: metade z ≥ 0
+  const grp = new THREE.Group(); fruta.add(grp);
+  const local = new THREE.Plane(new THREE.Vector3(0, 0, s), 0), mundo = local.clone();   // clipping descarta o lado negativo do plano
+  const casca = new THREE.Mesh(geo, cascaMat(mundo)); grp.add(casca);
+  const cap = tampa(-s); cap.visible = false; grp.add(cap);
+  return { grp, local, mundo, casca, cap, s };
+});
+// cabinho
+const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.3, 16), new THREE.MeshStandardMaterial({ color: '#4b3218', roughness: 0.85 }));
+cab.position.set(0.06, 1.42, 0); cab.rotation.z = -0.22; metades[1].grp.add(cab);
+
+// ---------- gotas que escorrem pela casca ----------
+const agua = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.0, transmission: 1, ior: 1.33, thickness: 0.05, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 3, specularIntensity: 1 });
+const gotaGeo = new THREE.SphereGeometry(1, 32, 24);
+const gotas = [];
+for (let i = 0; i < 140; i++) {
+  const th = rnd() * Math.PI * 2, ph0 = 0.25 + rnd() * 2.2, r = 0.018 + Math.pow(rnd(), 2.0) * 0.075, corre = rnd() < 0.5;
+  const m = new THREE.Mesh(gotaGeo, agua);
+  const lado = Math.sin(th) <= 0 ? 0 : 1;            // a metade da casca onde a gota está (z ≤ 0 → metade 0)
+  metades[lado].grp.add(m);
+  gotas.push({ m, th, ph0, r, vel: corre ? (0.08 + rnd() * 0.22) * (r / 0.04) : 0, lado });
+}
+function posGotas(t) {
+  for (const g of gotas) {
+    const ph = Math.min(2.9, g.ph0 + g.vel * t * (1 + 0.6 * Math.sin(t * 3 + g.th * 5)) * 0.9);   // escorre com leve "aderência"
+    const { p, n, down } = pontoNormal(g.th, ph);
+    const alonga = g.vel > 0 ? 1.7 : 1;
+    g.m.scale.set(g.r, g.r * alonga, g.r * 0.5);
+    g.m.position.copy(p).addScaledVector(n, g.r * 0.22);
+    const m4 = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(down, n).normalize(), down.clone().negate(), n);
+    g.m.quaternion.setFromRotationMatrix(m4);
+  }
+}
+
+// ---------- corte: brilho da lâmina + respingos de suco ----------
+const flashC = document.createElement('canvas'); flashC.width = 512; flashC.height = 32;
+{ const g = flashC.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 32); }
+const flash = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.03), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(flashC), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, color: 0xfff4dd }));
+flash.renderOrder = 10; scene.add(flash);
+const sucoMat = new THREE.MeshPhysicalMaterial({ color: 0xffa21a, roughness: 0.05, transmission: 0.55, thickness: 0.05, ior: 1.34, clearcoat: 1, emissive: 0x7a3a00, emissiveIntensity: 0.25 });
+const respingos = Array.from({ length: 70 }, () => { const m = new THREE.Mesh(gotaGeo, rnd() < 0.6 ? sucoMat : agua); m.visible = false;
+  const r = 0.008 + Math.pow(rnd(), 2) * 0.035; const v = new THREE.Vector3((rnd() - 0.5) * 2.6, 0.6 + rnd() * 2.2, 0.8 + rnd() * 1.8);
+  const y0 = (rnd() - 0.5) * 2.2; scene.add(m); return { m, r, v, y0 }; });
+
+// ---------- partículas de luz ao fundo ----------
+const spr = document.createElement('canvas'); spr.width = spr.height = 128;
+{ const g = spr.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,225,160,1)'); gr.addColorStop(0.45, 'rgba(255,190,90,0.35)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+const NB = 45, bp = new Float32Array(NB * 3), bd = Array.from({ length: NB }, () => ({ x: -0.5 + rnd() * 5, y: -2.2 + rnd() * 4.4, z: -5 - rnd() * 4, s: rnd() }));
+const bgeo = new THREE.BufferGeometry(); bgeo.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+scene.add(new THREE.Points(bgeo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(spr), size: 0.5, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })));
+
+const comp = new EffectComposer(R); comp.setSize(W, H); comp.addPass(new RenderPass(scene, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.28, 0.55, 0.9)); comp.addPass(new OutputPass());
+
+// ---------- linha do tempo ----------
+const BASE = new THREE.Vector3(1.75, 0, 0);
+window.renderAt = t => {
+  // 0–2.55 s: gira 1,25 volta e para com o plano de corte de frente para o lado (eixo z local → eixo x do mundo)
+  const giro = easeOut(t / T_CORTE);
+  const yaw = -Math.PI / 2 + (1 - giro) * Math.PI * 2.5;
+  fruta.position.copy(BASE).add(new THREE.Vector3(0, 0.05 * Math.sin(t * 1.6), 0));
+  fruta.rotation.set(0.06 * Math.sin(t), yaw, -0.1);
+  // corte e abertura
+  const ab = easeOut((t - T_CORTE - 0.12) / 1.5);
+  metades.forEach(h => {
+    h.grp.position.set(0, -0.04 * ab, h.s * 0.8 * ab);                       // separa ao longo do eixo do corte
+    h.grp.rotation.set(0.15 * ab, -h.s * 0.82 * ab, -h.s * 0.16 * ab);                  // gira para mostrar a polpa
+    h.cap.visible = t > T_CORTE + 0.1;
+  });
+  fruta.updateMatrixWorld(true);
+  metades.forEach(h => h.mundo.copy(h.local).applyMatrix4(h.casca.matrixWorld));
+  posGotas(t);
+  // lâmina: risco de luz que atravessa a fruta na vertical em 0,15 s
+  const fl = (t - T_CORTE) / 0.18; flash.visible = fl > 0 && fl < 1.4;
+  if (flash.visible) { flash.position.set(BASE.x, 1.6 - fl * 3.2, 0); flash.rotation.z = Math.PI / 2 - 0.08; flash.scale.set(1, 1 + 0.6 * Math.sin(Math.min(1, fl) * Math.PI), 1); flash.material.opacity = Math.max(0, 1 - Math.max(0, fl - 1) * 2.5); }
+  // respingos (gravidade), a partir do plano de corte
+  const dt = t - T_CORTE - 0.08;
+  respingos.forEach(s => { s.m.visible = dt > 0 && dt < 2.4; if (!s.m.visible) return;
+    const x = BASE.x + s.v.x * dt * 0.55, y = s.y0 + s.v.y * dt * 0.6 - 4.9 * dt * dt * 0.55, z = s.v.z * dt * 0.5;
+    s.m.position.set(x, y, z); const sp = Math.hypot(s.v.x, s.v.y - 9.8 * dt);
+    s.m.scale.set(s.r, s.r * (1 + Math.min(1.5, sp * 0.15)), s.r); s.m.rotation.z = Math.atan2(s.v.x, s.v.y - 9.8 * dt); });
+  bd.forEach((b, i) => { bp[i * 3] = b.x + 0.1 * Math.sin(t + i); bp[i * 3 + 1] = b.y + 0.15 * t * (0.3 + b.s); bp[i * 3 + 2] = b.z; }); bgeo.attributes.position.needsUpdate = true;
+  // câmera: aproximação lenta, recua um pouco quando as metades se abrem
+  const z = 8.6 - 0.9 * smooth(0, T_CORTE, t) + 1.1 * ab;
+  cam.position.set(0.2 + 0.15 * Math.sin(t * 0.7), 0.4 - 0.1 * t / DUR, z); cam.lookAt(0.35 - 0.38 * ab, 0, 0);
+  comp.render(); return true;
+};
+window.pronto = true;
+</script></body></html>
