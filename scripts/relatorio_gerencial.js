@@ -76,10 +76,10 @@ let s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Conclusão' });
 const VID = path.join(ROOT, 'docs/img/manga_abertura.mp4'), POSTER = path.join(ROOT, 'docs/img/manga_abertura_capa.png');
 if (fs.existsSync(VID)) s.addMedia({ type: 'video', path: VID, cover: 'image/png;base64,' + fs.readFileSync(POSTER).toString('base64'), x: 0, y: 0, w: 10, h: 5.625, objectName: 'video abertura' });
 s.addText('Comitê de PCP', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
-s.addText('Packing house de manga sai em 07/05/2027 se nada mudar. Recomendamos recuperar o prazo.', { x: 0.55, y: 1.05, w: 4.1, h: 2.3, fontFace: THEME.headFontFace, fontSize: 24, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
-s.addText('Vale Dourado Frutas · Juazeiro (BA) · data de status 13/11/2026', { x: 0.55, y: 3.5, w: 4.4, h: 0.5, fontSize: 13, color: 'CFE0D6', margin: 0, isTextBox: true });
+s.addText('Packing house de manga sai em 07/05/2027 se nada mudar. Recomendamos recuperar o prazo.', { x: 0.55, y: 1.0, w: 4.4, h: 1.95, fontFace: THEME.headFontFace, fontSize: 22, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
+s.addText('A obra: nova packing house da Vale Dourado Frutas em Juazeiro (BA), para lavar, tratar e embalar até 42 mil caixas de manga por dia no pico da safra de exportação. Status em 13/11/2026.', { x: 0.55, y: 2.75, w: 4.3, h: 1.2, fontSize: 12.5, valign: 'top', color: 'CFE0D6', margin: 0, isTextBox: true });
 s.addText('ENG037 · Planejamento e Controle da Produção · UFBA · Grupo 3: Léo Fandard e Raphael · Prof. Lucas Magalhães', { x: 0.55, y: 4.6, w: 4.6, h: 0.55, fontSize: 11, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
-notas(s, 'LÉO', 20, 'Boa noite. Somos o comitê de PCP da obra da packing house da Vale Dourado, em Juazeiro. A conclusão já está aqui: se nada mudar, a obra termina em 07/05/2027, e recomendamos recuperar o prazo.', 'Data de status 13/11/2026; números do sistema publicado e dos scripts do repositório.');
+notas(s, 'LÉO', 25, 'Boa noite. A Vale Dourado Frutas, exportadora de manga de Juazeiro, está construindo uma nova packing house: o galpão onde a manga que chega do campo é lavada, tratada, embalada e resfriada para exportação, até 42 mil caixas por dia no pico da safra. O comitê de PCP controla essa obra: prazo, custo e recursos. E a conclusão já vem aqui: se nada mudar, a obra termina em 07/05/2027, 31 dias úteis depois do contrato. Recomendamos recuperar o prazo.', 'Data de status 13/11/2026; números do sistema publicado e dos scripts do repositório.');
 
 // 2 · conclusão
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusão' });
