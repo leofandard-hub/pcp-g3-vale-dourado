@@ -15,8 +15,8 @@ let previsto = false; // false = avanço realizado (apontado); true = avanço pr
 // 5 classes de avanço, cores bem distintas
 const CLASSES = [[0.34, 0xff7043], [0.67, 0xffca28], [0.999, 0x9ccc65], [Infinity, 0x2e9d4f]];
 const corClasse = p => (p === undefined || p <= 0) ? 0xdfe4ea : CLASSES.find(([lim]) => p < lim)[1];
-const CURTO = { REC: 'Recepção', SEL: 'Seleção', HID: 'Hidrotérmico', EMB: 'Embalagem', EXP: 'Expedição', CAM: 'Câmaras frias',
-  RES: 'Pré-resfriamento', APOIO: 'Apoio', UTIL: 'Utilidades', CANTEIRO: 'Canteiro', PATIO: 'Pátio', DOCAS: 'Docas' };
+const CURTO = { REC: 'Receiving', SEL: 'Sorting', HID: 'Hot-water', EMB: 'Packing', EXP: 'Shipping', CAM: 'Cold rooms',
+  RES: 'Pre-cooling', APOIO: 'Support', UTIL: 'Utilities', CANTEIRO: 'Site office', PATIO: 'Yard', DOCAS: 'Docks' };
 let EX = 3;   // escala vertical ×3 (botão alterna com a escala real ×1): os prédios têm 7–9 m num terreno de 205 m; sem exagero ficam achatados
 const tipo = z => String(z.tipo_zona).toUpperCase();
 const W = 205, L = 174.7, CX = W / 2, CZ = -L / 2;   // terreno (m); y da planta → −z do three.js
@@ -140,12 +140,12 @@ function mostrar(u) {
     return `<div class="atv${late && crit ? ' critAtr' : ''}">
       <div class="t"><b>${a.id_atividade}</b>${crit ? ' ★' : ''} ${a.nome_atividade.slice(0, 34)}</div>
       <div class="bar"><i class="r" style="width:${pc(a.pReal)}%;background:#${corClasse(a.pReal).toString(16).padStart(6, '0')}"></i><i class="p" style="left:${pc(a.pPlan)}%"></i></div>
-      <div class="n">real <b>${P.fP(a.pReal)}</b> · previsto ${P.fP(a.pPlan)}${gap > 0 ? ` · <span class="${late ? 'neg' : ''}">−${gap} pts</span>` : ''}${a.encarregado ? ` · ${a.encarregado}` : ''}</div>
+      <div class="n">actual <b>${P.fP(a.pReal)}</b> · planned ${P.fP(a.pPlan)}${gap > 0 ? ` · <span class="${late ? 'neg' : ''}">−${gap} pts</span>` : ''}${a.encarregado ? ` · ${a.encarregado}` : ''}</div>
     </div>`;
   }).join('');
-  info.innerHTML = `<button class="fechar" title="fechar">×</button><b>${u.id} · ${u.nome}</b>
-    <div class="resumoZona">${previsto ? 'Previsto' : 'Realizado'}: <b>${u.p === undefined ? 'sem atividades' : P.fP(u.p)}</b>${u.atraso ? ' <span class="tag">crítica atrasada</span>' : ''}</div>
-    ${linhas}${u.ativ?.length ? '<span class="hint">barra = realizado · traço azul = previsto na data · ★ caminho crítico</span>' : ''}`;
+  info.innerHTML = `<button class="fechar" title="close">×</button><b>${u.id} · ${u.nome}</b>
+    <div class="resumoZona">${previsto ? 'Planned' : 'Actual'}: <b>${u.p === undefined ? 'no activities' : P.fP(u.p)}</b>${u.atraso ? ' <span class="tag">critical and late</span>' : ''}</div>
+    ${linhas}${u.ativ?.length ? '<span class="hint">bar = actual · blue tick = planned on this date · ★ critical path</span>' : ''}`;
   info.querySelector('.fechar').onclick = () => info.classList.add('hidden');
 }
 
@@ -156,8 +156,8 @@ function build() {
   label.textContent = P.fD(data);
   const c = P.calc(data), Z = avancoZonas(c);
   const pa = Object.fromEntries(c.at.map(a => [a.id_atividade, previsto ? a.pPlan : a.pReal]));
-  glob.textContent = previsto ? 'PREVISTO pela linha de base · avanço global ' + P.fP(c.VP / c.BAC) + ' (realizado ' + P.fP(c.VA / c.BAC) + ')'
-                             : 'REALIZADO · avanço global ' + P.fP(c.VA / c.BAC) + ' · previsto ' + P.fP(c.VP / c.BAC);
+  glob.textContent = previsto ? 'PLANNED per baseline · overall progress ' + P.fP(c.VP / c.BAC) + ' (actual ' + P.fP(c.VA / c.BAC) + ')'
+                             : 'ACTUAL · overall progress ' + P.fP(c.VA / c.BAC) + ' · planned ' + P.fP(c.VP / c.BAC);
   glob.classList.toggle('prev', previsto); el.classList.toggle('modoPrev', previsto);
   group.clear(); meshes = [];
   for (const z of P.zonas()) {
@@ -167,13 +167,13 @@ function build() {
     const ud = { id: z.id_zona, nome: z.nome_zona, p, ativ: zz?.ativ, atraso };
     if (t === 'TERRENO') {
       caixa(x, y, -0.4, w, l, 0.4, (p ?? 0) >= 0.999 ? 0xf1f3ee : 0xeadfc6, ud);   // terraplenagem
-      etiqueta('Terreno', p, atraso, x + w - 22, y + 6, 1);   // canto da frente, sempre visível
+      etiqueta('Plot', p, atraso, x + w - 22, y + 6, 1);   // canto da frente, sempre visível
       continue;
     }
     if (t === 'EDIFICACAO') {
       galpao(z, pa, ud);
       if (atraso) moldura(x, y, w, l);
-      etiqueta('Galpão', p, atraso, x + 10, y + l, H * EX + 10, 'grande');   // acima do canto de trás, longe das zonas internas
+      etiqueta('Building', p, atraso, x + 10, y + l, H * EX + 10, 'grande');   // acima do canto de trás, longe das zonas internas
       continue;
     }
     const plano = H < 1.5;
@@ -214,23 +214,23 @@ window.addEventListener('pcp:data', () => { calcDatas(); setData(window.PCP.D())
 window.addEventListener('pcp:show3d', () => requestAnimationFrame(build));
 slider.oninput = () => { stop(); build(); };
 
-function stop() { clearInterval(timer); timer = null; btnPlay.textContent = '▶ animar'; }
+function stop() { clearInterval(timer); timer = null; btnPlay.textContent = '▶ animate'; }
 btnPlay.onclick = () => {
   if (timer) return stop();
   if (+slider.value >= 1000) slider.value = 0;
-  btnPlay.textContent = '❚❚ pausar';
+  btnPlay.textContent = '❚❚ pause';
   timer = setInterval(() => { slider.value = Math.min(1000, +slider.value + 8); build(); if (+slider.value >= 1000) stop(); }, 120);
 };
 document.getElementById('modo3d').onclick = e => {
-  previsto = !previsto; e.target.textContent = previsto ? 'Ver realizado' : 'Ver previsto'; e.target.classList.toggle('on', previsto); build();
+  previsto = !previsto; e.target.textContent = previsto ? 'Show actual' : 'Show planned'; e.target.classList.toggle('on', previsto); build();
 };
 document.getElementById('escala3d').onclick = e => {
-  EX = EX === 3 ? 1 : 3; e.target.textContent = EX === 3 ? 'Escala real' : 'Altura ×3'; build();
+  EX = EX === 3 ? 1 : 3; e.target.textContent = EX === 3 ? 'True scale' : 'Height ×3'; build();
 };
 // modo apresentação: câmera gira devagar; para no primeiro clique/arraste
 const btnApr = document.getElementById('apresentar3d');
 btnApr.onclick = () => { init(); controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.7; btnApr.classList.toggle('on', controls.autoRotate); };
 el.addEventListener('pointerdown', () => { if (controls?.autoRotate) { controls.autoRotate = false; btnApr.classList.remove('on'); } });
-btnVista.onclick = () => { init(); vistaTopo = !vistaTopo; vistaTopo ? cameraTopo() : camera3d(); btnVista.textContent = vistaTopo ? 'Vista 3D' : 'Vista de cima'; };
+btnVista.onclick = () => { init(); vistaTopo = !vistaTopo; vistaTopo ? cameraTopo() : camera3d(); btnVista.textContent = vistaTopo ? '3D view' : 'Top view'; };
 document.getElementById('hoje3d').onclick = () => { stop(); setData(window.PCP.D()); build(); };
 window.PCP3D_mostrar = id => { const m = meshes.find(x => x.userData.id === id); if (m) mostrar(m.userData); };   // usado nos testes

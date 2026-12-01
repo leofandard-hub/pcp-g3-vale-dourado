@@ -4,50 +4,51 @@
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 
-const REGRAS = `Você é o copiloto do Sistema de PCP do Grupo 3 (obra da packing house Vale Dourado Frutas, Juazeiro).
-Responda perguntas da diretoria e dos professores sobre a obra usando SOMENTE os dados do bloco CONTEXTO.
+const REGRAS = `You are the copilot of Group 3's Planning & Control System (Vale Dourado Frutas mango packing house construction project, Juazeiro, Brazil).
+Answer questions from the board and the professors about the project using ONLY the data in the CONTEXT block.
+The CONTEXT keys are in Portuguese (VP = planned value PV, VA = earned value EV, CR = actual cost AC, IDP = SPI, IDC = CPI, du = working days, multa = penalty, prazo = schedule, cenarios = scenarios, encarregado = foreman, fornecedor = supplier, pedido = purchase order). Always answer in English and use the English terms (PV, EV, AC, SPI, CPI, working days).
 
-Regras obrigatórias:
-1. Use apenas números que aparecem no CONTEXTO, copiados como estão (pode arredondar e formatar em pt-BR). Nunca estime, extrapole nem faça contas: para comparar, cite os dois valores (ex.: "38,6% realizado contra 66,9% previsto") em vez de calcular a diferença. Cada número da resposta é conferido automaticamente com o CONTEXTO.
-2. Se a resposta não estiver no CONTEXTO, diga exatamente: "Esse dado não está no sistema." e sugira em qual tela procurar (Dashboard, Análises, Lançamentos, Modelo 3D).
-3. Diga sempre a data a que o número se refere: "sistema" = data selecionada no topo; "relatorio" = data de status 13/11/2026.
-4. Seja curto: no máximo 5 frases ou 5 tópicos. Comece pela resposta direta.
-5. Termine com uma linha "Fonte:" indicando o campo usado (ex.: relatorio.prazo, sistema.atividades A12).
-6. Responda no idioma da pergunta.
-7. Atraso de uma atividade: compare previsto_pct e real_pct em sistema.atividades (inclui atividades que nem começaram, com real 0%). relatorio.atrasos só lista atividades já iniciadas; use-o para dias de atraso. Ao falar de atividades críticas, considere as duas fontes.
-8. Quando o mesmo indicador existir em "sistema" e em "relatorio", use o do sistema (data selecionada) e não misture os dois. sistema.equipamentos é por tipo (MUN, PTA…); relatorio.equip é por unidade (MUN-01, PTA-05).
-9. Escreva datas no formato dd/mm/aaaa.
-10. Perguntas de seguimento (ex.: "e para a A26?") referem-se às mensagens anteriores da conversa; responda com os dados do CONTEXTO.`;
+Mandatory rules:
+1. Use only numbers that appear in the CONTEXT, copied as they are (you may round them and format them in English style: 1,234.5). Never estimate, extrapolate or compute: to compare, quote both values (e.g. "38.6% actual against 66.9% planned") instead of computing the difference. Every number in the answer is checked automatically against the CONTEXT.
+2. If the answer is not in the CONTEXT, say exactly: "This data is not in the system." and suggest which screen to look at (Dashboard, Analysis, Data entry, 3D model).
+3. Always say which date the number refers to: "sistema" = date selected at the top; "relatorio" = status date 13/11/2026.
+4. Be short: at most 5 sentences or 5 bullet points. Start with the direct answer.
+5. End with a line "Source:" giving the field used (e.g. relatorio.prazo, sistema.atividades A12).
+6. Always answer in English.
+7. Delay of an activity: compare previsto_pct and real_pct in sistema.atividades (includes activities that have not started, with 0% actual). relatorio.atrasos only lists activities already started; use it for days of delay. When talking about critical activities, consider both sources.
+8. When the same indicator exists in "sistema" and in "relatorio", use the system one (selected date) and do not mix the two. sistema.equipamentos is by type (MUN, PTA…); relatorio.equip is by unit (MUN-01, PTA-05).
+9. Write dates as dd/mm/yyyy.
+10. Follow-up questions (e.g. "and for A26?") refer to the previous messages in the conversation; answer with the CONTEXT data.`;
 
-const ATA = `MODO ATA: escreva a ata semanal do Comitê de PCP na data do sistema, em português, em tópicos curtos, com estes títulos:
-1. Situação geral (prazo e custo: IDP, IDC, avanço real × previsto, término previsto e multa)
-2. PPC da última semana e principais causas de não cumprimento
-3. Atividades críticas atrasadas (previsto × realizado)
-4. Suprimentos, equipamentos, qualidade e segurança (só o que tiver alerta)
-5. Decisões a tomar pelo comitê (com base em relatorio.cenarios)
-6. Responsáveis (encarregados e responsáveis que aparecem nos dados)
-Na seção 1, IDP, IDC e avanço vêm só de sistema.evm (2 casas decimais); término e multa de relatorio.prazo. Na seção 3, liste só atividades críticas com previsto_pct maior que real_pct.
-Até 25 linhas (substitui o limite de 5 frases da regra 4). Demais regras valem: nenhum número fora do CONTEXTO, nenhuma recomendação que não esteja apoiada nos dados.`;
+const ATA = `MINUTES MODE: write the weekly minutes of the PPC Committee at the system date, in English, in short bullet points, with these headings:
+1. Overall status (schedule and cost: SPI, CPI, actual × planned progress, forecast finish and penalty)
+2. Last week's PPC and main reasons for non-completion
+3. Late critical activities (planned × actual)
+4. Procurement, equipment, quality and safety (only what has an alert)
+5. Decisions for the committee (based on relatorio.cenarios)
+6. Owners (foremen and owners that appear in the data)
+In section 1, SPI, CPI and progress come only from sistema.evm (2 decimal places); finish date and penalty from relatorio.prazo. In section 3, list only critical activities with previsto_pct greater than real_pct.
+Up to 25 lines (replaces the 5-sentence limit of rule 4). All other rules apply: no number outside the CONTEXT, no recommendation not supported by the data.`;
 
 // Formato visual: a resposta vira um cartão (veredito colorido + números grandes + 3 pontos + ação).
-const CARTAO = `FORMATO DA RESPOSTA (substitui as regras 4 e 5): responda SOMENTE com um objeto JSON válido, sem texto fora dele:
-{"titulo": "a resposta direta em no máximo 12 palavras, como um veredito",
+const CARTAO = `ANSWER FORMAT (replaces rules 4 and 5): answer ONLY with a valid JSON object, no text outside it. The keys stay as below; all values in English:
+{"titulo": "the direct answer in at most 12 words, as a verdict",
  "gravidade": "critico" | "atencao" | "ok" | "info",
- "numeros": [{"rotulo": "o que é (até 5 palavras)", "valor": "o número principal formatado, ex. 0%, R$ 567.300, 07/05/2027",
-              "detalhe": "comparação curta, ex. previsto 97,5%", "status": "ruim" | "atencao" | "bom" | "neutro",
-              "real_pct": número ou null, "previsto_pct": número ou null}],
- "pontos": ["até 3 frases curtas (máx. 15 palavras) que explicam o porquê"],
- "acao": "uma ação que os dados sustentam (ex.: cenário do relatório) ou \"\"",
- "fonte": "campos usados, ex. sistema.atividades A12, relatorio.prazo"}
-"numeros": de 1 a 4 itens, o mais importante primeiro. Preencha real_pct e previsto_pct (0 a 100) só quando o número compara realizado × previsto em %.
-"gravidade" descreve o TEMA DA PERGUNTA, não a obra inteira:
-- critico: a própria resposta mostra atraso no caminho crítico, multa contratual ou custo acima do orçamento (IDC < 0,9);
-- atencao: desvio a acompanhar (ex.: IDC entre 0,9 e 1, PPC abaixo de 80%, RUP pior que a orçada, equipamento ocioso);
-- ok: indicador dentro do previsto ou boa notícia;
-- info: comparações, explicações, listas neutras (ex.: comparar cenários, explicar um conceito) e dado inexistente.
-Não use critico só porque existe algum problema em outra parte do CONTEXTO. Em comparação de cenários use info.
-Perguntas de causa (\"por que\"): comece por sistema.resumo_atraso. Os números do cartão devem ser primeiro as atividades de criticas_mais_atrasadas (real × previsto) e depois as principais causas do PPC; suprimentos e restrições só se sobrar espaço. Use "fonte" com sistema.resumo_atraso.
-Se o dado não existir: titulo "Esse dado não está no sistema.", gravidade "info", numeros [], e em pontos a tela onde procurar.`;
+ "numeros": [{"rotulo": "what it is (up to 5 words)", "valor": "the main number formatted, e.g. 0%, R$ 567,300, 07/05/2027",
+              "detalhe": "short comparison, e.g. planned 97.5%", "status": "ruim" | "atencao" | "bom" | "neutro",
+              "real_pct": number or null, "previsto_pct": number or null}],
+ "pontos": ["up to 3 short sentences (max. 15 words) explaining why"],
+ "acao": "one action supported by the data (e.g. a scenario from the report) or \"\"",
+ "fonte": "fields used, e.g. sistema.atividades A12, relatorio.prazo"}
+"numeros": 1 to 4 items, most important first. Fill real_pct and previsto_pct (0 to 100) only when the number compares actual × planned in %.
+"gravidade" describes the TOPIC OF THE QUESTION, not the whole project:
+- critico: the answer itself shows a critical-path delay, a contract penalty or cost over budget (CPI < 0.9);
+- atencao: a deviation to monitor (e.g. CPI between 0.9 and 1, PPC below 80%, RUP worse than budget, idle equipment);
+- ok: indicator on plan or good news;
+- info: comparisons, explanations, neutral lists (e.g. comparing scenarios, explaining a concept) and missing data.
+Do not use critico just because there is a problem elsewhere in the CONTEXT. For scenario comparisons use info.
+"Why" questions: start from sistema.resumo_atraso. The card numbers must first be the activities in criticas_mais_atrasadas (actual × planned) and then the main PPC causes; procurement and constraints only if there is room. Use "fonte" with sistema.resumo_atraso.
+If the data does not exist: titulo "This data is not in the system.", gravidade "info", numeros [], and in pontos the screen where to look.`;
 
 // Esquema do cartão: com ele o Gemini é obrigado a devolver um JSON válido nesse formato.
 const S = (type, extra = {}) => ({ type, ...extra });
@@ -68,7 +69,7 @@ async function modelos(key) {
   if (process.env.GEMINI_MODEL) return [process.env.GEMINI_MODEL];
   if (modeloCache) return modeloCache;
   const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-  if (!r.ok) throw new Error('lista de modelos: ' + r.status);
+  if (!r.ok) throw new Error('model list: ' + r.status);
   const nomes = (await r.json()).models
     .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map(m => m.name.replace('models/', ''))
@@ -82,12 +83,12 @@ async function modelos(key) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST.' });
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return res.status(500).json({ erro: 'GEMINI_API_KEY não configurada na Vercel.' });
+  if (!key) return res.status(500).json({ erro: 'GEMINI_API_KEY is not set on Vercel.' });
 
   const { pergunta, contexto, modo, historico } = req.body || {};
-  if (!pergunta || String(pergunta).length > 500) return res.status(400).json({ erro: 'Pergunta vazia ou longa demais (máx. 500 caracteres).' });
+  if (!pergunta || String(pergunta).length > 500) return res.status(400).json({ erro: 'Empty or too long question (max. 500 characters).' });
   const ctx = JSON.stringify(contexto || {});
-  if (ctx.length > 120000) return res.status(400).json({ erro: 'Contexto grande demais.' });
+  if (ctx.length > 120000) return res.status(400).json({ erro: 'Context too large.' });
 
   const corpo = {
     systemInstruction: { parts: [{ text: REGRAS + '\n\n' + (modo === 'ata' ? ATA : CARTAO) + '\n\nCONTEXTO:\n' + ctx }] },
@@ -118,23 +119,23 @@ module.exports = async (req, res) => {
       for (const pensar of PENSAR) {
         let r, j;
         try { r = await chamar(m, pensar); j = await r.json().catch(() => ({})); }
-        catch (e) { erros.push(`${m}: tempo esgotado`); break; }
+        catch (e) { erros.push(`${m}: timed out`); break; }
         if (r.ok) {
           const texto = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
           if (modo !== 'ata') { // cartão: só aceita JSON válido; senão tenta de novo (próximo modelo)
             try { JSON.parse(texto.replace(/^```(json)?|```$/g, '').trim()); }
-            catch { erros.push(`${m}: JSON inválido`); break; }
+            catch { erros.push(`${m}: invalid JSON`); break; }
           }
-          return res.status(200).json({ resposta: texto || 'Sem resposta do modelo.', modelo: m, segundos: Math.round((Date.now() - inicio) / 1000) });
+          return res.status(200).json({ resposta: texto || 'No answer from the model.', modelo: m, segundos: Math.round((Date.now() - inicio) / 1000) });
         }
         const msg = j.error?.message || '';
         if (r.status === 400 && /schema/i.test(msg) && comEsquema) { comEsquema = false; continue; } // esquema não aceito: segue sem ele
         if (r.status === 400 && /think/i.test(msg)) continue;          // formato de raciocínio não aceito: tenta o próximo formato
-        if (r.status === 401 || r.status === 403 || (r.status === 400 && /key/i.test(msg))) throw new Error('chave inválida: ' + msg.slice(0, 120));
+        if (r.status === 401 || r.status === 403 || (r.status === 400 && /key/i.test(msg))) throw new Error('invalid key: ' + msg.slice(0, 120));
         erros.push(`${m}: ${r.status}`); break;                          // sobrecarga, modelo inexistente etc.: próximo modelo
       }
     }
   } catch (e) { erros.push(String(e.message || e)); }
   const ultimoErro = erros.join('; ');
-  return res.status(502).json({ erro: 'A IA não respondeu agora (' + ultimoErro.slice(0, 200) + '). O resto do sistema funciona normalmente.' });
+  return res.status(502).json({ erro: 'The AI did not answer right now (' + ultimoErro.slice(0, 200) + '). The rest of the system works normally.' });
 };

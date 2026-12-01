@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sistema de PCP · Vale Dourado Frutas</title>
+<title>PPC System · Vale Dourado Frutas</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script type="importmap">
@@ -16,83 +16,83 @@
 <body>
 <header>
   <div>
-    <h1>Sistema de PCP</h1>
-    <p class="sub">G3 · Vale Dourado Frutas · Packing house de manga · Juazeiro</p>
+    <h1>Planning &amp; Control System</h1>
+    <p class="sub">G3 · Vale Dourado Frutas · Mango packing house · Juazeiro</p>
   </div>
   <div class="status">
     <span id="syncStatus" class="pill"></span>
-    Data: <input type="date" id="dataFiltro" value="2026-11-13" min="2026-02-16" max="2027-06-30">
+    Date: <input type="date" id="dataFiltro" value="2026-11-13" min="2026-02-16" max="2027-06-30">
   </div>
 </header>
 
 <nav>
   <button data-tab="dashboard" class="active"><span class="ic">📊</span>Dashboard</button>
-  <button data-tab="analises"><span class="ic">📈</span>Análises</button>
-  <button data-tab="lancamentos"><span class="ic">📝</span>Lançamentos</button>
-  <button data-tab="modelo"><span class="ic">🏗️</span>Modelo 3D</button>
-  <button data-tab="copiloto"><span class="ic">🤖</span>Copiloto IA</button>
-  <button data-tab="config"><span class="ic">⚙️</span>Dados e configuração</button>
+  <button data-tab="analises"><span class="ic">📈</span>Analysis</button>
+  <button data-tab="lancamentos"><span class="ic">📝</span>Data entry</button>
+  <button data-tab="modelo"><span class="ic">🏗️</span>3D model</button>
+  <button data-tab="copiloto"><span class="ic">🤖</span>AI copilot</button>
+  <button data-tab="config"><span class="ic">⚙️</span>Data &amp; settings</button>
 </nav>
 
 <main>
-  <!-- R11 · DASHBOARD DE UMA TELA -->
+  <!-- R11 · ONE-SCREEN DASHBOARD -->
   <section id="dashboard" class="tab active">
     <div id="decisao"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid3">
-      <div class="card"><h3>Curva S · VP × VA × CR (R$ mi)</h3><canvas id="chartS"></canvas></div>
-      <div class="card"><h3>PPC semanal (meta 80%)</h3><canvas id="chartPPC"></canvas></div>
-      <div class="card"><h3>Pareto das causas</h3><canvas id="chartPareto"></canvas></div>
-      <div class="card"><h3>Efetivo real × previsto (média/dia na semana)</h3><canvas id="chartHist"></canvas></div>
-      <div class="card"><h3>Avanço por fase</h3><canvas id="chartFases"></canvas></div>
-      <div class="card"><h3>Alertas</h3><ul id="alertas" class="alertas"></ul></div>
+      <div class="card"><h3>S-curve · PV × EV × AC (R$ M)</h3><canvas id="chartS"></canvas></div>
+      <div class="card"><h3>Weekly PPC (target 80%)</h3><canvas id="chartPPC"></canvas></div>
+      <div class="card"><h3>Pareto of causes</h3><canvas id="chartPareto"></canvas></div>
+      <div class="card"><h3>Actual × planned workforce (daily average per week)</h3><canvas id="chartHist"></canvas></div>
+      <div class="card"><h3>Progress by phase</h3><canvas id="chartFases"></canvas></div>
+      <div class="card"><h3>Alerts</h3><ul id="alertas" class="alertas"></ul></div>
     </div>
   </section>
 
-  <!-- ANÁLISES -->
+  <!-- ANALYSIS -->
   <section id="analises" class="tab">
-    <div class="card"><h3>R4 · R5 · Valor agregado por fase</h3><div class="scroll"><table class="data" id="tabFases"></table></div></div>
-    <div class="card"><h3>R4 · Avanço por atividade</h3><div class="scroll"><table class="data" id="tabAtiv"></table></div></div>
+    <div class="card"><h3>R4 · R5 · Earned value by phase</h3><div class="scroll"><table class="data" id="tabFases"></table></div></div>
+    <div class="card"><h3>R4 · Progress by activity</h3><div class="scroll"><table class="data" id="tabAtiv"></table></div></div>
     <div class="grid2">
-      <div class="card"><h3>R7 · RUP real × orçada por atividade</h3><div class="scroll"><table class="data" id="tabRup"></table></div></div>
-      <div class="card"><h3>R7 · RUP por encarregado</h3><div class="scroll"><table class="data" id="tabRupEnc"></table></div>
-        <h3 style="margin-top:16px">R8 · Absenteísmo</h3><div id="absent"></div></div>
+      <div class="card"><h3>R7 · Actual × budgeted unit productivity (RUP) by activity</h3><div class="scroll"><table class="data" id="tabRup"></table></div></div>
+      <div class="card"><h3>R7 · RUP by foreman</h3><div class="scroll"><table class="data" id="tabRupEnc"></table></div>
+        <h3 style="margin-top:16px">R8 · Absenteeism</h3><div id="absent"></div></div>
     </div>
     <div class="grid2">
-      <div class="card"><h3>R9 · Pedidos em aberto / atrasados</h3><div class="scroll"><table class="data" id="tabPedidos"></table></div></div>
-      <div class="card"><h3>R9 · Atraso por fornecedor</h3><div class="scroll"><table class="data" id="tabForn"></table></div></div>
+      <div class="card"><h3>R9 · Open / late purchase orders</h3><div class="scroll"><table class="data" id="tabPedidos"></table></div></div>
+      <div class="card"><h3>R9 · Delay by supplier</h3><div class="scroll"><table class="data" id="tabForn"></table></div></div>
     </div>
-    <div class="card"><h3>R10 · Equipamentos de obra por tipo</h3><div class="scroll"><table class="data" id="tabEquip"></table></div></div>
+    <div class="card"><h3>R10 · Construction equipment by type</h3><div class="scroll"><table class="data" id="tabEquip"></table></div></div>
   </section>
 
-  <!-- R3 · LANÇAMENTOS -->
+  <!-- R3 · DATA ENTRY -->
   <section id="lancamentos" class="tab">
     <div class="card">
       <div class="row">
-        <label>Tela <select id="formTabela"></select></label>
-        <label>Quem lança <input id="autor" placeholder="seu nome" size="14"></label>
+        <label>Form <select id="formTabela"></select></label>
+        <label>Entered by <input id="autor" placeholder="your name" size="14"></label>
       </div>
       <form id="form" class="mapform"></form>
-      <button id="btnLancar">Lançar</button> <span id="formMsg"></span>
+      <button id="btnLancar">Submit</button> <span id="formMsg"></span>
     </div>
     <div class="card">
-      <h3>Lançamentos desta tela <span class="hint" id="lancInfo"></span></h3>
+      <h3>Entries on this form <span class="hint" id="lancInfo"></span></h3>
       <div class="scroll"><table class="data" id="tabLanc"></table></div>
     </div>
   </section>
 
-  <!-- R12 · MODELO 3D -->
+  <!-- R12 · 3D MODEL -->
   <section id="modelo" class="tab">
     <div class="card">
       <div class="row">
-        <button id="play3d">▶ animar</button>
+        <button id="play3d">▶ animate</button>
         <input type="range" id="slider3d" min="0" max="1000" value="1000">
         <b id="label3d"></b>
-        <button id="hoje3d" class="ghost">data de status</button>
-        <button id="vista3d" class="ghost">Vista de cima</button>
-        <button id="escala3d" class="ghost" title="Alterna entre altura exagerada ×3 (leitura) e escala real">Escala real</button>
-        <button id="apresentar3d" class="ghost" title="Câmera girando devagar; clique na cena para parar">⟳ Apresentar</button>
-        <button id="modo3d" class="ghost" title="Mostra o que deveria estar construído na mesma data, pela linha de base">Ver previsto</button>
+        <button id="hoje3d" class="ghost">status date</button>
+        <button id="vista3d" class="ghost">Top view</button>
+        <button id="escala3d" class="ghost" title="Switches between ×3 exaggerated height (readability) and true scale">True scale</button>
+        <button id="apresentar3d" class="ghost" title="Camera slowly orbits; click the scene to stop">⟳ Present</button>
+        <button id="modo3d" class="ghost" title="Shows what should be built on the same date, according to the baseline">Show planned</button>
       </div>
       <div class="row legend3d">
         <span id="global3d" class="pill3d"></span>
@@ -101,53 +101,53 @@
         <span><i class="cx" style="background:#ffca28"></i>34–66%</span>
         <span><i class="cx" style="background:#9ccc65"></i>67–99%</span>
         <span><i class="cx" style="background:#2e9d4f"></i>100%</span>
-        <span><i class="cx borda"></i>crítica atrasada</span>
-        <span><i class="cx fant"></i>volume final previsto</span>
-        <span><i class="cx azul"></i>onde deveria estar hoje</span>
+        <span><i class="cx borda"></i>critical and late</span>
+        <span><i class="cx fant"></i>planned final volume</span>
+        <span><i class="cx azul"></i>where it should be today</span>
       </div>
       <div class="view3dwrap"><div id="view3d"></div><div id="info3d" class="info3d hidden"></div></div>
-      <p class="hint"><b>Como ler:</b> cor e altura do bloco = avanço da zona (média das atividades ponderada pelo custo orçado, Anexo B); caixa clara = volume final, ou seja, o que ainda falta; placa azul = nível que a zona deveria ter atingido na data (pela linha de base); alturas exageradas ×3 para leitura (botão <b>Escala real</b> mostra as alturas verdadeiras). O galpão é montado pelo avanço de cada atividade: fundações (A08), pilares (A09), cobertura (A10), fechamento (A11) e piso (A12). Pátio e docas: a parte colorida é a fração executada. <b>Ver previsto</b> mostra o que a linha de base previa na mesma data. Clique numa zona para ver as atividades; mouse: girar, rolar para aproximar, botão direito para arrastar.</p>
+      <p class="hint"><b>How to read it:</b> block colour and height = zone progress (average of its activities weighted by budgeted cost, Annex B); light box = final volume, i.e. what is still missing; blue plate = level the zone should have reached on that date (per the baseline); heights exaggerated ×3 for readability (the <b>True scale</b> button shows real heights). The building is assembled from each activity's progress: foundations (A08), columns (A09), roof (A10), side cladding (A11) and floor (A12). Yard and docks: the coloured part is the completed fraction. <b>Show planned</b> shows what the baseline expected on the same date. Click a zone to see its activities; mouse: drag to rotate, scroll to zoom, right button to pan.</p>
     </div>
   </section>
 
-  <!-- COPILOTO IA (opcional) -->
+  <!-- AI COPILOT (optional) -->
   <section id="copiloto" class="tab">
     <div class="card">
-      <h3>Copiloto IA · perguntas sobre a obra</h3>
-      <p class="hint">A IA não calcula nada: ela lê os números que o sistema já calculou na data selecionada no topo e os do relatório gerencial (data de status 13/11/2026). Se o dado não estiver no sistema, ela diz que não sabe. Ela lembra das últimas 4 perguntas, então dá para continuar («e para a A26?»). Cada número da resposta é conferido automaticamente com os dados.</p>
+      <h3>AI copilot · questions about the project</h3>
+      <p class="hint">The AI does not calculate anything: it reads the figures the system has already calculated on the date selected at the top, plus those of the management report (status date 13/11/2026). If the data is not in the system, it says it does not know. It remembers the last 4 questions, so you can follow up ("and for A26?"). Every number in the answer is checked automatically against the data.</p>
       <div class="row sugestoes" id="sugIA"></div>
       <div class="row iarow">
-        <input id="perguntaIA" maxlength="500" placeholder="Ex.: por que a obra está atrasada?">
-        <button id="btnIA">Perguntar</button>
-        <button id="btnNovaIA" class="ghost" title="Apaga a conversa: a próxima pergunta começa do zero">Nova conversa</button>
-        <button id="btnAta" class="ghost" title="Resumo da semana para a reunião do comitê, só com números do sistema">📝 Gerar ata da semana</button>
+        <input id="perguntaIA" maxlength="500" placeholder="E.g.: why is the project late?">
+        <button id="btnIA">Ask</button>
+        <button id="btnNovaIA" class="ghost" title="Clears the conversation: the next question starts from scratch">New conversation</button>
+        <button id="btnAta" class="ghost" title="Weekly summary for the committee meeting, using system figures only">📝 Write this week's minutes</button>
       </div>
       <div class="legendaIA">
-        <span><b>Cor calculada pelo sistema, não pela IA:</b></span>
-        <span>🔴 <b>crítico</b>: atraso no caminho crítico, multa ou custo acima do orçado</span>
-        <span>🟠 <b>atenção</b>: desvio a acompanhar</span>
-        <span>🟢 <b>ok</b>: dentro do previsto</span>
-        <span>🔵 <b>info</b>: comparação, explicação ou dado inexistente</span>
-        <span><i class="lgBarra"><i></i></i> barra: cinza = previsto, verde = realizado</span>
+        <span><b>Colour set by the system, not by the AI:</b></span>
+        <span>🔴 <b>critical</b>: critical-path delay, penalty or cost over budget</span>
+        <span>🟠 <b>watch</b>: deviation to monitor</span>
+        <span>🟢 <b>ok</b>: on plan</span>
+        <span>🔵 <b>info</b>: comparison, explanation or missing data</span>
+        <span><i class="lgBarra"><i></i></i> bar: grey = planned, green = actual</span>
       </div>
       <div id="respostasIA"></div>
     </div>
   </section>
 
-  <!-- CONFIG -->
+  <!-- SETTINGS -->
   <section id="config" class="tab">
     <div class="card">
-      <h3>R1 · Números de controle do dossiê</h3>
+      <h3>R1 · Dossier control numbers</h3>
       <table class="data" id="tabControle"></table>
     </div>
     <div class="card">
-      <h3>R2 · Banco na nuvem (Supabase)</h3>
-      <p>As chaves não ficam no repositório: cada integrante cola uma vez aqui (fica salvo só neste navegador).</p>
+      <h3>R2 · Cloud database (Supabase)</h3>
+      <p>The keys are not stored in the repository: each team member pastes them here once (saved in this browser only).</p>
       <div class="mapform">
         <label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label>
-        <label>Chave pública (publishable ou anon)<input id="sbKey" placeholder="sb_publishable_... ou eyJ..."></label>
+        <label>Public key (publishable or anon)<input id="sbKey" placeholder="sb_publishable_... or eyJ..."></label>
       </div>
-      <button id="btnSb">Conectar</button> <span id="sbMsg"></span>
+      <button id="btnSb">Connect</button> <span id="sbMsg"></span>
     </div>
   </section>
 </main>
