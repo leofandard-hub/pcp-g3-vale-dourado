@@ -11,25 +11,25 @@ const OUT = path.join(ROOT, 'docs/relatorio_gerencial.pptx');
 const THEME = { name: 'Vale Dourado', headFontFace: 'Cambria', bodyFontFace: 'Calibri',
   colors: { dk1: '1B2A22', lt1: 'FFFFFF', dk2: '1F4D3A', lt2: 'EEF3EF', accent1: 'F2A541', accent2: '1F4D3A', accent3: 'C0392B', accent4: '6B7385', accent5: '2E9E5B', accent6: '3B6EA5', hlink: '3B6EA5', folHlink: '6B7385' } };
 const HX = THEME.colors;
-const br = (v, d = 0) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-const mi = v => 'R$ ' + br(v / 1e6, 2) + ' mi';
-const mil = v => 'R$ ' + br(v / 1e3, 0) + ' mil';
+const br = (v, d = 0) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const mi = v => 'R$ ' + br(v / 1e6, 2) + ' M';
+const mil = v => 'R$ ' + br(v / 1e3, 0) + 'k';
 const dt = s => s.split('-').reverse().join('/');
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_16x9';
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = 'Comitê de PCP · Vale Dourado Frutas'; pres.author = 'Grupo 3';
+pres.title = 'PPC Committee · Vale Dourado Frutas'; pres.author = 'Group 3';
 const C = pres.SchemeColor;
 
 pres.defineSlideMaster({ title: 'CAPA', background: { color: HX.dk2 },
   placeholders: [], objects: [] });
 pres.defineSlideMaster({ title: 'CONTEUDO', background: { color: 'FFFFFF' },
   objects: [{ placeholder: { options: { name: 'title', type: 'title', x: 0.45, y: 0.22, w: 9.1, h: 0.75, fontFace: THEME.headFontFace, fontSize: 22, bold: true, color: C.text2, valign: 'top', align: 'left', margin: 0 }, text: '' } },
-    { text: { text: 'ENG037 · Comitê de PCP · G3 Vale Dourado Frutas · status 13/11/2026', options: { x: 0.45, y: 5.3, w: 6, h: 0.25, fontSize: 9, color: C.accent4, margin: 0 } } }],
+    { text: { text: 'ENG037 · PPC Committee · G3 Vale Dourado Frutas · status 13/11/2026', options: { x: 0.45, y: 5.3, w: 6, h: 0.25, fontSize: 9, color: C.accent4, margin: 0 } } }],
   slideNumber: { x: 9.2, y: 5.3, w: 0.4, h: 0.25, fontSize: 9, color: HX.accent4 } });
 
-const fonte = (s, t) => s.addText('Fonte: ' + t, { x: 0.45, y: 5.02, w: 9.1, h: 0.25, fontSize: 10, italic: true, color: C.accent4, margin: 0, isTextBox: true });
+const fonte = (s, t) => s.addText('Source: ' + t, { x: 0.45, y: 5.02, w: 9.1, h: 0.25, fontSize: 10, italic: true, color: C.accent4, margin: 0, isTextBox: true });
 const card = (s, x, y, w, h, rot, txt, cor) => {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: cor || C.background2 }, line: { type: 'none' }, rectRadius: 0.08, objectName: 'card ' + rot });
   s.addText([{ text: rot, options: { bold: true, color: C.text2, fontSize: 12, breakLine: true } }, { text: txt, options: { color: C.text1, fontSize: 12 } }],
@@ -49,7 +49,7 @@ const stat = (s, x, y, w, num, lab, cor) => {
 };
 
 const at = i => J.atrasos[i];
-const FASES = ['1.1 Projetos', '1.2 Canteiro', '1.3 Estrutura', '1.4 Instalações', '1.5 Equip. processo', '1.6 Sistemas', '1.7 Comission.'];
+const FASES = ['1.1 Design', '1.2 Site setup', '1.3 Structure', '1.4 Services', '1.5 Process equip.', '1.6 Systems', '1.7 Commission.'];
 const E = J.evm, P = J.prazo, CE = J.cen, c1 = CE['1. Seguir como está'], c2 = CE['2. Recuperar o prazo'], c3 = CE['3. Replanejar (recuperação parcial)'];
 
 // ---------- novo padrão dos slides de achado: um número de destaque + 3 linhas curtas; o detalhe vai para as notas ----------
@@ -66,228 +66,227 @@ const linhas3 = (s, itens) => {   // [rótulo, texto] × 3, abaixo do destaque
       { x: 5.75, y, w: 3.8, h: 0.72, valign: 'top', margin: 0, isTextBox: true });
   });
 };
-const notas = (s, quem, seg, fala, detalhe) => s.addNotes(`${quem} · ~${seg} s\n\nO QUE DIZER\n${fala}\n\nSE PERGUNTAREM (detalhe)\n${detalhe}`);
+const notas = (s, quem, seg, fala, detalhe) => s.addNotes(`${quem} · ~${seg} s\n\nWHAT TO SAY\n${fala}\n\nIF ASKED (detail)\n${detalhe}`);
 Object.assign(chartBase, { catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, dataLabelFontSize: 12, legendFontSize: 11 });
 
-// 1 · capa
-pres.addSection({ title: 'Conclusão' });
-let s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Conclusão' });
-// spot de abertura (5 s: a manga gira, é cortada e se abre) em tela cheia; o lado esquerdo do vídeo é escuro para o texto
+// 1 · cover
+pres.addSection({ title: 'Conclusion' });
+let s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Conclusion' });
+// opening spot (5 s: the mango spins, is cut and opens) full screen; the left side of the video is dark for the text
 const VID = path.join(ROOT, 'docs/img/manga_abertura.mp4'), POSTER = path.join(ROOT, 'docs/img/manga_abertura_capa.png');
-if (fs.existsSync(VID)) s.addMedia({ type: 'video', path: VID, cover: 'image/png;base64,' + fs.readFileSync(POSTER).toString('base64'), x: 0, y: 0, w: 10, h: 5.625, objectName: 'video abertura' });
-s.addText('Comitê de PCP', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
-s.addText('Packing house de manga sai em 07/05/2027 se nada mudar. Recomendamos recuperar o prazo.', { x: 0.55, y: 1.05, w: 4.1, h: 2.3, fontFace: THEME.headFontFace, fontSize: 24, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
-s.addText('Vale Dourado Frutas · Juazeiro (BA) · data de status 13/11/2026', { x: 0.55, y: 3.5, w: 4.4, h: 0.5, fontSize: 13, color: 'CFE0D6', margin: 0, isTextBox: true });
-s.addText('ENG037 · Planejamento e Controle da Produção · UFBA · Grupo 3: Léo Fandard e Raphael · Prof. Lucas Magalhães', { x: 0.55, y: 4.6, w: 4.6, h: 0.55, fontSize: 11, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
-notas(s, 'LÉO', 20, 'Boa noite. Somos o comitê de PCP da obra da packing house da Vale Dourado, em Juazeiro. A conclusão já está aqui: se nada mudar, a obra termina em 07/05/2027, e recomendamos recuperar o prazo.', 'Data de status 13/11/2026; números do sistema publicado e dos scripts do repositório.');
+if (fs.existsSync(VID)) s.addMedia({ type: 'video', path: VID, cover: 'image/png;base64,' + fs.readFileSync(POSTER).toString('base64'), x: 0, y: 0, w: 10, h: 5.625, objectName: 'opening video' });
+s.addText('PPC Committee', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
+s.addText('The mango packing house will finish on 07/05/2027 if nothing changes. We recommend recovering the schedule.', { x: 0.55, y: 1.05, w: 4.3, h: 2.3, fontFace: THEME.headFontFace, fontSize: 22, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
+s.addText('Vale Dourado Frutas · Juazeiro (BA) · status date 13/11/2026', { x: 0.55, y: 3.5, w: 4.4, h: 0.5, fontSize: 13, color: 'CFE0D6', margin: 0, isTextBox: true });
+s.addText('ENG037 · Production Planning and Control · UFBA · Group 3: Léo Fandard and Raphael · Prof. Lucas Magalhães', { x: 0.55, y: 4.6, w: 4.6, h: 0.55, fontSize: 11, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
+notas(s, 'LÉO', 20, 'Good evening. We are the PPC committee for the Vale Dourado packing house project in Juazeiro. The conclusion is already here: if nothing changes, the project finishes on 07/05/2027, and we recommend recovering the schedule.', 'Status date 13/11/2026; figures from the published system and the repository scripts.');
 
-// 2 · conclusão
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusão' });
-s.addText('Recuperar o prazo custa R$ 266 mil e reduz o impacto de R$ 1,81 mi para R$ 260 mil', { placeholder: 'title' });
-stat(s, 0.45, 1.15, 2.9, dt(c1.fim), `término se nada mudar: ${c1.atraso_contrato_du} du após o contrato (23/03/2027)`, C.accent3);
-stat(s, 3.55, 1.15, 2.9, dt(c2.fim), 'término com o cenário 2, 2 du antes do contrato', C.accent5);
-stat(s, 6.65, 1.15, 2.9, mil(c2.custo_adicional), 'custo adicional do cenário 2 (2º turno, apoio, F10)', C.text2);
+// 2 · conclusion
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusion' });
+s.addText('Recovering the schedule costs R$ 266k and cuts the impact from R$ 1.81 M to R$ 260k', { placeholder: 'title' });
+stat(s, 0.45, 1.15, 2.9, dt(c1.fim), `finish if nothing changes: ${c1.atraso_contrato_du} working days after the contract (23/03/2027)`, C.accent3);
+stat(s, 3.55, 1.15, 2.9, dt(c2.fim), 'finish with scenario 2, 2 working days before the contract', C.accent5);
+stat(s, 6.65, 1.15, 2.9, mil(c2.custo_adicional), 'extra cost of scenario 2 (night shift, support, F10)', C.text2);
 s.addText([
-  { text: 'O que pedimos à diretoria', options: { bold: true, color: C.text2, breakLine: true } },
-  { text: '2º turno no piso industrial (A12) e na tubulação frigorífica (A26), os dois gargalos do caminho crítico.', options: { bullet: true, breakLine: true } },
-  { text: 'Concretar primeiro a área das câmaras para antecipar a montagem dos painéis (A23).', options: { bullet: true, breakLine: true } },
-  { text: 'Diligenciamento semanal do fornecedor F10 (tanques, linha de seleção, portas, sensores).', options: { bullet: true, breakLine: true } },
-  { text: 'Aprovar R$ 1,23 mi para 2 tanques hidrotérmicos e 1 paletizadora: sem isso a unidade não atende o pico.', options: { bullet: true } }],
+  { text: 'What we ask the board', options: { bold: true, color: C.text2, breakLine: true } },
+  { text: 'Night shift on the industrial floor (A12) and the refrigeration piping (A26), the two critical-path bottlenecks.', options: { bullet: true, breakLine: true } },
+  { text: 'Pour the cold-room area first so the panel installation (A23) can start earlier.', options: { bullet: true, breakLine: true } },
+  { text: 'Weekly expediting of supplier F10 (tanks, sorting line, doors, sensors).', options: { bullet: true, breakLine: true } },
+  { text: 'Approve R$ 1.23 M for 2 hot-water tanks and 1 palletiser: without them the plant cannot meet peak demand.', options: { bullet: true } }],
   { x: 0.45, y: 2.45, w: 9.1, h: 2.4, fontSize: 14, color: C.text1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true });
-fonte(s, 'scripts analise.py e cenarios_custos.py (tabelas 01, 03, 04, 07, 11, 15–21 + boletins 09–13/11).');
-notas(s, 'LÉO', 60, 'Começamos pela decisão. Se nada mudar, entregamos com 31 dias úteis de atraso. Com o cenário 2, segundo turno no piso e na tubulação frigorífica, terminamos dentro do contrato por R$ 266 mil, contra mais de R$ 1,5 milhão de multa e de ganho perdido. E pedimos R$ 1,23 milhão para a unidade atender o pico.', 'Cenário 2: término 19/03/2027 (du 269), 2 du antes do contrato. Multa evitada R$ 567,3 mil + ganho operacional. Premissas de custo no D12.');
+fonte(s, 'scripts analise.py and cenarios_custos.py (tables 01, 03, 04, 07, 11, 15–21 + field reports 09–13/11).');
+notas(s, 'LÉO', 60, 'We start with the decision. If nothing changes, we deliver 31 working days late. With scenario 2, a night shift on the floor and the refrigeration piping, we finish within the contract for R$ 266 thousand, against more than R$ 1.5 million in penalty and lost operating gain. And we ask for R$ 1.23 million so the plant can meet peak demand.', 'Scenario 2: finish 19/03/2027 (working day 269), 2 working days before the contract. Penalty avoided R$ 567.3k + operating gain. Cost assumptions in D12.');
 
-// 3 · diagnóstico
-pres.addSection({ title: 'Diagnóstico' });
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnóstico' });
-s.addText('A obra fez 39% do que deveria ter feito 67%; o custo ainda está perto do orçado', { placeholder: 'title' });
-const k = [[br(E.VA / E.O * 100, 1) + '%', 'avanço físico real\n(previsto ' + br(E.VP / E.O * 100, 1) + '%)', C.text2], [br(E.IDP, 2), 'IDP = VA ÷ VP\nprazo', C.accent3],
-  [br(E.IDC, 2), 'IDC = VA ÷ CR\ncusto', C.accent1], [br(E.EAC / 1e6, 1) + ' mi', 'estimativa no término, R$\n(orçado ' + br(E.O / 1e6, 1) + ' mi)', C.accent3], [br(J.ppc.media_ult8 * 100, 0) + '%', 'PPC médio das\núltimas 8 semanas (meta 80%)', C.accent3]];
+// 3 · diagnosis
+pres.addSection({ title: 'Diagnosis' });
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
+s.addText('The project has done 39% where it should have done 67%; cost is still close to budget', { placeholder: 'title' });
+const k = [[br(E.VA / E.O * 100, 1) + '%', 'actual physical progress\n(planned ' + br(E.VP / E.O * 100, 1) + '%)', C.text2], [br(E.IDP, 2), 'SPI = EV ÷ PV\nschedule', C.accent3],
+  [br(E.IDC, 2), 'CPI = EV ÷ AC\ncost', C.accent1], [br(E.EAC / 1e6, 1) + ' M', 'estimate at completion, R$\n(budget ' + br(E.O / 1e6, 1) + ' M)', C.accent3], [br(J.ppc.media_ult8 * 100, 0) + '%', 'average PPC of the\nlast 8 weeks (target 80%)', C.accent3]];
 k.forEach(([n, l, c], i) => stat(s, 0.45 + i * 1.84, 1.1, 1.75, n, l, c));
-s.addChart(pres.charts.BAR, J.fase.map(f => ({ name: f.fase, labels: [], values: [] })).length ? [
-  { name: '% previsto', labels: FASES, values: J.fase.map(f => +(f.VP / f.O * 100).toFixed(1)) },
-  { name: '% real', labels: FASES, values: J.fase.map(f => +(f.VA / f.O * 100).toFixed(1)) }] : [],
+s.addChart(pres.charts.BAR, [
+  { name: '% planned', labels: FASES, values: J.fase.map(f => +(f.VP / f.O * 100).toFixed(1)) },
+  { name: '% actual', labels: FASES, values: J.fase.map(f => +(f.VA / f.O * 100).toFixed(1)) }],
   { x: 0.45, y: 2.4, w: 9.1, h: 2.55, barDir: 'col', barGrouping: 'clustered', chartColors: [HX.accent4, HX.accent5], showLegend: true, legendPos: 't', showValue: true, dataLabelPosition: 'outEnd',
     dataLabelFormatCode: '0', valAxisMaxVal: 110, valAxisHidden: true, ...chartBase });
-fonte(s, 'sistema › Dashboard (Avanço por fase, PPC semanal) · valor agregado em 13/11 (Anexo D): tabelas 12, 16, 20 + boletins; PPC: tabela 21 + B10.');
-notas(s, 'LÉO', 45, 'Em 13/11 a obra fez 39% do que deveria ter feito 67%: o IDP é 0,59. O custo ainda está perto do orçado, IDC 0,95. O PPC das últimas semanas está bem abaixo da meta de 80%. Por fase, quem puxa o atraso é a estrutura e as instalações.', 'IDP = VA ÷ VP; IDC = VA ÷ CR; VP linear nos dias úteis; VA = avanço × custo orçado; CR sem INDIRETO (Anexo D). Os 6 números de controle do dossiê conferem no sistema.');
+fonte(s, 'system › Dashboard (Progress by phase, Weekly PPC) · earned value at 13/11 (Annex D): tables 12, 16, 20 + field reports; PPC: table 21 + B10.');
+notas(s, 'LÉO', 45, 'On 13/11 the project has done 39% where it should have done 67%: the SPI is 0.59. Cost is still close to budget, CPI 0.95. PPC over the last weeks is well below the 80% target. By phase, the delay comes from the structure and the building services.', 'SPI = EV ÷ PV; CPI = EV ÷ AC; PV linear over working days; EV = progress × budgeted cost; AC excludes INDIRECT (Annex D). The 6 dossier control numbers match in the system.');
 
-
-// 4 · prazo: modelo 3D realizado × previsto
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnóstico' });
-s.addText(`O caminho crítico perdeu ${P.atraso_vs_base_du} dias úteis: a estrutura atrasou e o piso ainda não começou`, { placeholder: 'title' });
+// 4 · schedule: 3D model actual × planned
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
+s.addText(`The critical path has lost ${P.atraso_vs_base_du} working days: the structure ran late and the floor has not started`, { placeholder: 'title' });
 const IMG = f => path.join(ROOT, 'docs/img', f);
-s.addImage({ path: IMG('3d_realizado.png'), x: 0.7, y: 1.12, w: 4.48, h: 1.9, altText: 'Modelo 3D do sistema: obra realizada em 13/11', objectName: '3D realizado' });
-s.addImage({ path: IMG('3d_previsto.png'), x: 0.7, y: 3.08, w: 4.48, h: 1.9, altText: 'Modelo 3D do sistema: obra prevista pela linha de base em 13/11', objectName: '3D previsto' });
-s.addText('REALIZADO em 13/11', { x: 0.5, y: 1.08, w: 2.5, h: 0.25, fontSize: 10, bold: true, color: HX.accent3, margin: 0, isTextBox: true });
-s.addText('PREVISTO pela linha de base em 13/11', { x: 0.5, y: 3.04, w: 3.2, h: 0.25, fontSize: 10, bold: true, color: HX.accent5, margin: 0, isTextBox: true });
-destaque(s, `+${P.atraso_vs_base_du} du`, `sobre a linha de base · término ${dt(P.fim_previsto)} (+${P.atraso_vs_contrato_du} du após o contrato)`);
-linhas3(s, [['Hoje', 'Piso A12 em 0% contra 97,5% previsto; câmaras e expedição ainda vazias.'],
-  ['Caminho crítico', 'A10 → A12 → A23 → A26 → A35 → A37 → A38'],
-  ['Impacto', `Multa de ${mil(P.multa_rs)} + ${mil(P.atraso_vs_contrato_du * 30900)} de ganho operacional perdido.`]]);
-notas(s, 'LÉO', 60, 'Em cima, o que está construído hoje no nosso sistema; embaixo, o que a linha de base previa para o mesmo dia. O galpão está de pé, mas o piso não começou, e sem piso não entram os painéis das câmaras nem a tubulação. Se nada mudar, terminamos em 07/05/2027, 31 dias úteis depois do contrato.',
-  `Atrasos (du, início / término): ${['A07', 'A08', 'A09', 'A10', 'A11'].map(i => `${i} ${at(i).ini_atraso}/${at(i).dias ?? '—'}`).join(' · ')}. A09 terminou em 14/10, 26 du depois da linha de base; A10 a 97,6% e A11 a 83%. Previsão: du ${P.fim_previsto_du} (scripts/analise.py).`);
-fonte(s, 'modelo 3D do sistema (aba Modelo 3D, botão Ver previsto); linha de base D2; previsão: scripts/analise.py.');
+s.addImage({ path: IMG('3d_realizado.png'), x: 0.7, y: 1.12, w: 4.48, h: 1.9, altText: 'System 3D model: work done on 13/11', objectName: '3D actual' });
+s.addImage({ path: IMG('3d_previsto.png'), x: 0.7, y: 3.08, w: 4.48, h: 1.9, altText: 'System 3D model: work planned by the baseline on 13/11', objectName: '3D planned' });
+s.addText('ACTUAL on 13/11', { x: 0.5, y: 1.08, w: 2.5, h: 0.25, fontSize: 10, bold: true, color: HX.accent3, margin: 0, isTextBox: true });
+s.addText('PLANNED by the baseline on 13/11', { x: 0.5, y: 3.04, w: 3.2, h: 0.25, fontSize: 10, bold: true, color: HX.accent5, margin: 0, isTextBox: true });
+destaque(s, `+${P.atraso_vs_base_du} wd`, `working days over the baseline · finish ${dt(P.fim_previsto)} (+${P.atraso_vs_contrato_du} after the contract)`);
+linhas3(s, [['Today', 'Floor A12 at 0% against 97.5% planned; cold rooms and shipping still empty.'],
+  ['Critical path', 'A10 → A12 → A23 → A26 → A35 → A37 → A38'],
+  ['Impact', `Penalty of ${mil(P.multa_rs)} + ${mil(P.atraso_vs_contrato_du * 30900)} of lost operating gain.`]]);
+notas(s, 'LÉO', 60, 'At the top, what is built today in our system; at the bottom, what the baseline planned for the same day. The building is standing, but the floor has not started, and without the floor the cold-room panels and the piping cannot go in. If nothing changes, we finish on 07/05/2027, 31 working days after the contract.',
+  `Delays (working days, start / finish): ${['A07', 'A08', 'A09', 'A10', 'A11'].map(i => `${i} ${at(i).ini_atraso}/${at(i).dias ?? '—'}`).join(' · ')}. A09 finished on 14/10, 26 working days after the baseline; A10 at 97.6% and A11 at 83%. Forecast: working day ${P.fim_previsto_du} (scripts/analise.py).`);
+fonte(s, 'system 3D model (3D model tab, Show planned button); baseline D2; forecast: scripts/analise.py.');
 
-// 5 · custo
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnóstico' });
-s.addText('O IDC de 0,95 esconde equipamento e mão de obra muito acima e R$ 14 mi ainda por gastar', { placeholder: 'title' });
-const cs = J.curvaS, mes = x => ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+x[0].slice(5) - 1] ;
-s.addChart(pres.charts.LINE, [{ name: 'VP (planejado)', labels: cs.map(mes), values: cs.map(x => x[1]) },
-  { name: 'VA (agregado)', labels: cs.map(mes), values: cs.map(x => x[2]) }, { name: 'CR (real)', labels: cs.map(mes), values: cs.map(x => x[3]) }],
+// 5 · cost
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
+s.addText('A CPI of 0.95 hides equipment and labour well over budget, and R$ 14 M still to be spent', { placeholder: 'title' });
+const cs = J.curvaS, mes = x => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x[0].slice(5) - 1];
+s.addChart(pres.charts.LINE, [{ name: 'PV (planned)', labels: cs.map(mes), values: cs.map(x => x[1]) },
+  { name: 'EV (earned)', labels: cs.map(mes), values: cs.map(x => x[2]) }, { name: 'AC (actual)', labels: cs.map(mes), values: cs.map(x => x[3]) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, chartColors: [HX.accent4, HX.accent5, HX.accent3], lineSize: 3, lineDataSymbol: 'none', showLegend: true, legendPos: 'b',
-    valAxisTitle: 'R$ mi', showValAxisTitle: true, valAxisTitleFontSize: 11, catAxisTitle: 'fev/2026 → mar/2027', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
+    valAxisTitle: 'R$ M', showValAxisTitle: true, valAxisTitleFontSize: 11, catAxisTitle: 'Feb 2026 → Mar 2027', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const N = J.nat;
-destaque(s, mi(E.EAC), `estimativa no término: +${mi(E.EAC - E.O)} (+${br((E.EAC / E.O - 1) * 100, 1)}%) sobre o orçado`);
-linhas3(s, [['Onde estoura', `Equipamento IDC ${br(N.EQUIPAMENTO.IDC, 2)} (+${mil(N.EQUIPAMENTO.desvio)}) · mão de obra ${br(N.MAO_DE_OBRA.IDC, 2)} (+${mil(N.MAO_DE_OBRA.desvio)})`],
-  ['O que o total esconde', 'R$ 14 mi de instalações e equipamentos ainda sem custo: o IDC só mede o que foi feito.'],
-  ['Por fase', 'Canteiro e infraestrutura com IDC 0,86 (+R$ 179 mil); estrutura 0,95.']]);
-notas(s, 'LÉO', 45, 'No custo total estamos quase no orçado, IDC 0,95. Mas abrindo por natureza, equipamento e mão de obra estão bem acima, e o grosso do orçamento, as instalações e os equipamentos de processo, ainda nem começou a ser gasto. Projetamos R$ 29,6 milhões no término.',
-  `IDC por natureza: material ${br(N.MATERIAL.IDC, 2)}, subcontrato ${br(N.SUBCONTRATO.IDC, 2)}. CR exclui INDIRETO; DIVERSOS reapropriados (Anexo D). EAC = BAC ÷ IDC.`);
-fonte(s, 'sistema › Dashboard (Curva S) e Análises R5 · tabela 20 (sem INDIRETO, DIVERSOS reapropriados) + B9; VA: tabela 12 × avanço.');
+destaque(s, mi(E.EAC), `estimate at completion: +${mi(E.EAC - E.O)} (+${br((E.EAC / E.O - 1) * 100, 1)}%) over budget`);
+linhas3(s, [['Where it overruns', `Equipment CPI ${br(N.EQUIPAMENTO.IDC, 2)} (+${mil(N.EQUIPAMENTO.desvio)}) · labour ${br(N.MAO_DE_OBRA.IDC, 2)} (+${mil(N.MAO_DE_OBRA.desvio)})`],
+  ['What the total hides', 'R$ 14 M of building services and equipment not yet costed: the CPI only measures work done.'],
+  ['By phase', 'Site setup and infrastructure at CPI 0.86 (+R$ 179k); structure 0.95.']]);
+notas(s, 'LÉO', 45, 'On total cost we are almost on budget, CPI 0.95. But broken down by cost type, equipment and labour are well over, and most of the budget, the building services and the process equipment, has not started to be spent yet. We forecast R$ 29.6 million at completion.',
+  `CPI by cost type: material ${br(N.MATERIAL.IDC, 2)}, subcontract ${br(N.SUBCONTRATO.IDC, 2)}. AC excludes INDIRECT; MISCELLANEOUS reallocated (Annex D). EAC = BAC ÷ CPI.`);
+fonte(s, 'system › Dashboard (S-curve) and Analysis R5 · table 20 (excl. INDIRECT, MISC. reallocated) + B9; EV: table 12 × progress.');
 
-// 6–12 · achados
-pres.addSection({ title: 'Achados' });
+// 6–12 · findings
+pres.addSection({ title: 'Findings' });
 const rupL = J.rup.filter(r => r.enc === 'Lúcia Farias');
 const piorRup = Math.max(...J.rup.map(r => r.real / r.orc));
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText(`Achado 1 · As empreitadas de estrutura, cobertura e fechamento rendem até ${br((piorRup - 1) * 100, 0)}% abaixo do orçado`, { placeholder: 'title' });
-s.addChart(pres.charts.BAR, [{ name: 'RUP real ÷ orçada', labels: J.rup.map(r => r.id + ' ' + r.enc.split(' ')[0]), values: J.rup.map(r => +(r.real / r.orc).toFixed(2)) }],
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText(`Finding 1 · The structure, roofing and cladding subcontracts are up to ${br((piorRup - 1) * 100, 0)}% less productive than budgeted`, { placeholder: 'title' });
+s.addChart(pres.charts.BAR, [{ name: 'Actual ÷ budgeted RUP', labels: J.rup.map(r => r.id + ' ' + r.enc.split(' ')[0]), values: J.rup.map(r => +(r.real / r.orc).toFixed(2)) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: J.rup.map(r => r.desvio > 0.3 ? HX.accent3 : HX.accent5), showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.00',
     showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', invertedColors: J.rup.map(r => r.desvio > 0.3 ? HX.accent3 : HX.accent5), ...chartBase });
-destaque(s, `+${br((piorRup - 1) * 100, 0)}%`, 'Hh por unidade acima do orçado na pior frente (A10, cobertura)');
-linhas3(s, [['Causa', 'Equipe da empreiteira subdimensionada e parada por equipamento.'],
-  ['Impacto', `${br(rupL.reduce((a, r) => a + r.du_perdidos, 0), 0)} du de equipe perdidos; a A09 atrasou 26 du no caminho crítico.`],
-  ['Ação · dono', 'Cláusula de produtividade nas próximas empreitadas (A23). Suprimentos/Contratos.']]);
-notas(s, 'LÉO', 45, 'A RUP mede quantas horas-homem gastamos por unidade de serviço. Nas frentes da empreiteira de estrutura e cobertura, gastamos até 81% a mais do que o orçado. É isso que explica o atraso da estrutura.',
-  `A09 ${br(J.rup.find(r => r.id === 'A09').real, 1)} Hh/t contra 35,2 orçados; ${br(rupL.reduce((a, r) => a + r.hh_excedente, 0))} Hh excedentes nas frentes de Lúcia Farias; 8 das 22 causas de não cumprimento dessas frentes são equipamento. RUP real = (Hh normais + extras) ÷ quantidade (tabelas 15 e 16).`);
-fonte(s, 'sistema › Análises R7 (RUP) · RUP real = (Hh normais + extras) ÷ qtd executada: tabelas 15, 16 + B2–B6; orçada: tabela 03.');
+destaque(s, `+${br((piorRup - 1) * 100, 0)}%`, 'man-hours per unit over budget on the worst front (A10, roofing)');
+linhas3(s, [['Cause', 'Subcontractor crew undersized and stopped by equipment.'],
+  ['Impact', `${br(rupL.reduce((a, r) => a + r.du_perdidos, 0), 0)} crew working days lost; A09 slipped 26 working days on the critical path.`],
+  ['Action · owner', 'Productivity clause in the next subcontracts (A23). Procurement / Contracts.']]);
+notas(s, 'LÉO', 45, 'RUP measures how many man-hours we spend per unit of work. On the structure and roofing subcontractor fronts, we spend up to 81% more than budgeted. That explains the structure delay.',
+  `A09 ${br(J.rup.find(r => r.id === 'A09').real, 1)} man-hours/t against 35.2 budgeted; ${br(rupL.reduce((a, r) => a + r.hh_excedente, 0))} excess man-hours on Lúcia Farias's fronts; 8 of the 22 non-completion causes on those fronts are equipment. Actual RUP = (normal + overtime hours) ÷ quantity (tables 15 and 16).`);
+fonte(s, 'system › Analysis R7 (RUP) · actual RUP = (normal + overtime man-hours) ÷ quantity done: tables 15, 16 + B2–B6; budget: table 03.');
 
 const heRel = J.he.rup_rel_com_HE / J.he.rup_rel_sem_HE - 1;
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText(`Achado 2 · A hora extra não acelera a obra: a produtividade cai ${br(heRel * 100, 0)}% nos dias com hora extra`, { placeholder: 'title' });
-s.addChart(pres.charts.BAR, [{ name: 'RUP real ÷ orçada (mediana)', labels: ['Dias sem hora extra', 'Dias com hora extra'], values: [+J.he.rup_rel_sem_HE.toFixed(2), +J.he.rup_rel_com_HE.toFixed(2)] }],
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText(`Finding 2 · Overtime does not speed up the work: productivity drops ${br(heRel * 100, 0)}% on overtime days`, { placeholder: 'title' });
+s.addChart(pres.charts.BAR, [{ name: 'Actual ÷ budgeted RUP (median)', labels: ['Days without overtime', 'Days with overtime'], values: [+J.he.rup_rel_sem_HE.toFixed(2), +J.he.rup_rel_com_HE.toFixed(2)] }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'col', chartColors: [HX.accent5, HX.accent3], invertedColors: [HX.accent5, HX.accent3], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.00', showLegend: false, valAxisHidden: true, valAxisMinVal: 0, ...chartBase });
-destaque(s, `+${br(heRel * 100, 0)}%`, 'de Hh por unidade nos dias com hora extra');
-linhas3(s, [['Causa', 'Hora extra usada para compensar paradas, sem frente liberada.'],
-  ['Impacto', `${mil(J.he.custo_adicional_HE)} de adicional de 60% pagos sem ganho de prazo.`],
-  ['Ação · dono', 'Trocar hora extra por 2º turno nas frentes críticas. Eng. de produção + RH.']]);
-notas(s, 'LÉO', 40, 'A reação natural ao atraso foi pagar hora extra. Os dados mostram que nesses dias a equipe rende menos: cansaço e jornada longa sem frente liberada. Pagamos o adicional sem ganhar prazo.',
-  `${br(J.he.hh_extras_total)} Hh extras (13% do total). RUP mediana ${br(J.he.rup_rel_com_HE, 2)}× a orçada com hora extra e ${br(J.he.rup_rel_sem_HE, 2)}× sem (tabelas 15, 16 e 05).`);
-fonte(s, 'tabelas 15 (horas extras por dia e atividade), 16 (produção) e 05 (custo hora, adicional 60%).');
+destaque(s, `+${br(heRel * 100, 0)}%`, 'more man-hours per unit on overtime days');
+linhas3(s, [['Cause', 'Overtime used to make up for stoppages, with no work front ready.'],
+  ['Impact', `${mil(J.he.custo_adicional_HE)} of 60% overtime premium paid with no schedule gain.`],
+  ['Action · owner', 'Replace overtime with a night shift on critical fronts. Production eng. + HR.']]);
+notas(s, 'LÉO', 40, 'The natural reaction to the delay was to pay overtime. The data shows that on those days the crew produces less: fatigue and long hours with no work front ready. We paid the premium without gaining time.',
+  `${br(J.he.hh_extras_total)} overtime man-hours (13% of the total). Median RUP ${br(J.he.rup_rel_com_HE, 2)}× budget with overtime and ${br(J.he.rup_rel_sem_HE, 2)}× without (tables 15, 16 and 05).`);
+fonte(s, 'tables 15 (overtime by day and activity), 16 (output) and 05 (hourly cost, 60% premium).');
 
 const eq = J.equip.slice(0, 6);
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText(`Achado 3 · Pagamos ${mil(J.equip_ocioso_total)} de locação por equipamento parado`, { placeholder: 'title' });
-s.addChart(pres.charts.BAR, [{ name: 'Locação em horas ociosas (R$ mil)', labels: eq.map(e => e.id_equipamento), values: eq.map(e => +(e.custo_ocioso / 1000).toFixed(1)) }],
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText(`Finding 3 · We paid ${mil(J.equip_ocioso_total)} in rental for idle equipment`, { placeholder: 'title' });
+s.addChart(pres.charts.BAR, [{ name: 'Rental for idle hours (R$ k)', labels: eq.map(e => e.id_equipamento), values: eq.map(e => +(e.custo_ocioso / 1000).toFixed(1)) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent1], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.0', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
-destaque(s, mil(J.equip_ocioso_total), 'de diárias pagas por equipamento parado', HX.accent1);
-linhas3(s, [['Causa', 'Equipamento mobilizado antes da frente liberada e mantido sem frente.'],
-  ['Impacto', `IDC de equipamento ${br(N.EQUIPAMENTO.IDC, 2)}: +${mil(N.EQUIPAMENTO.desvio)} sobre o orçado.`],
-  ['Ação · dono', 'Mobilizar só com frente liberada; devolver PTAs; trocar o MUN-01. Eng. de equipamentos.']]);
-notas(s, 'RAPHAEL', 45, 'Os equipamentos ficam parados boa parte do tempo, mas a diária é paga por dia. O caso mais claro: as plataformas elevatórias esperando a telha da cobertura chegar. É dinheiro que sai sem produzir nada.',
-  'Utilização média de 50% a 70%. MUN-01: 8 falhas e 18 dias sem operar. PTA-01 e PTA-02: 19 dias sem operar, 4 deles na semana de campo à espera de telha. Custo ocioso = horas ociosas ÷ 8 × diária (tabelas 17 e 06). Ver D5.');
-fonte(s, 'sistema › Análises R10 (Equipamentos) · tabelas 17 e 06 + B2–B6; custo ocioso = horas ociosas ÷ 8 × diária.');
+destaque(s, mil(J.equip_ocioso_total), 'of daily rates paid for idle equipment', HX.accent1);
+linhas3(s, [['Cause', 'Equipment brought in before the work front was ready and kept with no work.'],
+  ['Impact', `Equipment CPI ${br(N.EQUIPAMENTO.IDC, 2)}: +${mil(N.EQUIPAMENTO.desvio)} over budget.`],
+  ['Action · owner', 'Mobilise only with a front ready; return idle aerial platforms; replace MUN-01. Equipment eng.']]);
+notas(s, 'RAPHAEL', 45, 'Equipment stands idle much of the time, but the rate is paid per day. The clearest case: the aerial work platforms waiting for the roof panels to arrive. That is money going out with nothing produced.',
+  'Average utilisation 50% to 70%. MUN-01: 8 failures and 18 days not operating. PTA-01 and PTA-02 (aerial work platforms): 19 days not operating, 4 of them in the field week waiting for roof panels. Idle cost = idle hours ÷ 8 × daily rate (tables 17 and 06). See D5.');
+fonte(s, 'system › Analysis R10 (Equipment) · tables 17 and 06 + B2–B6; idle cost = idle hours ÷ 8 × daily rate.');
 
 const fr = J.forn.slice().sort((a, b) => b.atraso_medio - a.atraso_medio).slice(0, 6);
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText('Achado 4 · O fornecedor dos equipamentos de processo atrasa 11 dias úteis em média', { placeholder: 'title' });
-s.addChart(pres.charts.BAR, [{ name: 'Atraso médio de entrega (du)', labels: fr.map(f => f.id_fornecedor), values: fr.map(f => +(+f.atraso_medio).toFixed(1)) }],
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText('Finding 4 · The process equipment supplier is 11 working days late on average', { placeholder: 'title' });
+s.addChart(pres.charts.BAR, [{ name: 'Average delivery delay (working days)', labels: fr.map(f => f.id_fornecedor), values: fr.map(f => +(+f.atraso_medio).toFixed(1)) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent3], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.0', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
-destaque(s, `${br(fr[0].atraso_medio, 1)} du`, `atraso médio do ${fr[0].id_fornecedor} · ${fr[0].atrasados_hoje} pedidos vencidos em 13/11`);
-linhas3(s, [['Causa', `${J.ped_tardios} pedidos emitidos depois do lead time; sem diligenciamento.`],
-  ['Impacto', '5 pedidos vencidos travam A24 e A28–A31; cada du no caminho crítico custa R$ 49,2 mil.'],
-  ['Ação · dono', 'Diligenciamento semanal e inspeção em fábrica do F10. Suprimentos.']]);
-notas(s, 'RAPHAEL', 45, 'O F10 fornece os equipamentos de processo, mais de 10 milhões em pedidos, e atrasa em média 11 dias úteis. Hoje ele tem pedidos vencidos de tanques, linha de seleção, portas e sensores, que vão virar críticos assim que o piso sair.',
-  'F10 (R$ 10,3 mi em pedidos). A telha da A10 (F05) chegou 16 dias após a necessidade. Atraso = entrega × data prometida em dias úteis (tabelas 18 e 11); lead time: tabela 08. Ver D6.');
-fonte(s, 'sistema › Análises R9 (Atraso por fornecedor) · tabela 18 (prometida × entrega, du da tabela 11), tabela 08 (lead time); B7.');
+destaque(s, `${br(fr[0].atraso_medio, 1)} wd`, `average delay of ${fr[0].id_fornecedor} · ${fr[0].atrasados_hoje} orders overdue on 13/11`);
+linhas3(s, [['Cause', `${J.ped_tardios} orders placed later than the lead time; no expediting.`],
+  ['Impact', '5 overdue orders block A24 and A28–A31; each critical-path day costs R$ 49.2k.'],
+  ['Action · owner', 'Weekly expediting and factory inspection at F10. Procurement.']]);
+notas(s, 'RAPHAEL', 45, 'F10 supplies the process equipment, more than 10 million in orders, and is 11 working days late on average. Today it has overdue orders for tanks, the sorting line, doors and sensors, which will become critical as soon as the floor is done.',
+  'F10 (R$ 10.3 M in orders). The A10 roof panels (F05) arrived 16 days after they were needed. Delay = delivery × promised date in working days (tables 18 and 11); lead time: table 08. See D6.');
+fonte(s, 'system › Analysis R9 (Delay by supplier) · table 18 (promised × delivered, working days from table 11), table 08 (lead time); B7.');
 
 const pp = J.ppc_sem.slice(-14);
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText(`Achado 5 · O planejamento semanal deixou de ser confiável: PPC caiu de ${br(J.ppc.media_prim8 * 100, 0)}% para ${br(J.ppc.media_ult8 * 100, 0)}%`, { placeholder: 'title' });
-s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC', labels: pp.map(x => x[0].slice(5)), values: pp.map(x => +(x[1] * 100).toFixed(0)) }], options: { chartColors: [HX.accent2], barGapWidthPct: 60 } },
-  { type: pres.charts.LINE, data: [{ name: 'Meta 80%', labels: pp.map(x => x[0].slice(5)), values: pp.map(() => 80) }], options: { chartColors: [HX.accent1], lineSize: 3, lineDataSymbol: 'none' } }],
-  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, ...chartBase });
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText(`Finding 5 · The weekly plan is no longer reliable: PPC fell from ${br(J.ppc.media_prim8 * 100, 0)}% to ${br(J.ppc.media_ult8 * 100, 0)}%`, { placeholder: 'title' });
+s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC', labels: pp.map(x => x[0].slice(6)), values: pp.map(x => +(x[1] * 100).toFixed(0)) }], options: { chartColors: [HX.accent2], barGapWidthPct: 60 } },
+  { type: pres.charts.LINE, data: [{ name: 'Target 80%', labels: pp.map(x => x[0].slice(6)), values: pp.map(() => 80) }], options: { chartColors: [HX.accent1], lineSize: 3, lineDataSymbol: 'none' } }],
+  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, catAxisTitle: 'Week (2026)', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const cz = J.ppc.causas;
-destaque(s, `${br(J.ppc.media_prim8 * 100, 0)}% → ${br(J.ppc.media_ult8 * 100, 0)}%`, 'PPC médio: 8 primeiras × 8 últimas semanas (meta 80%)');
-linhas3(s, [['Causa', `Pacotes planejados com restrição pendente (${J.restr_abertas} restrições abertas).`],
-  ['Impacto', 'Na S46, 226 m² de cobertura ficaram por fazer: ≈ 1 du no caminho crítico (≈ R$ 49 mil).'],
-  ['Ação · dono', 'Lookahead de 6 semanas: só entra no plano pacote sem restrição. PCP.']]);
-notas(s, 'LÉO', 45, 'O PPC mede quanto do que planejamos na semana foi cumprido. No começo era 91%, hoje está abaixo de 40%. O motivo é que entram no plano pacotes que ainda têm restrição, como falta de serviço anterior ou de equipamento.',
-  `226 m² ÷ 250 m²/du (produção média da A10) ≈ 0,9 du; 1 du no caminho crítico = multa R$ 18,3 mil + ganho R$ 30,9 mil. Causas de não cumprimento: equipamento ${cz.EQUIPAMENTO}, serviço anterior ${cz.SERVICO_ANTERIOR}, produtividade ${cz.PRODUTIVIDADE}. Pacote concluído = realizado ≥ 97% da meta (Anexo D). PPC S46 = 60% (B10). A25 entrou no plano da S46 sem serviço anterior liberado.`);
-fonte(s, 'sistema › Dashboard (PPC semanal, Pareto das causas) · tabela 21 + B10 (concluído ≥ 97% da meta); tabela 22 + B8.');
+destaque(s, `${br(J.ppc.media_prim8 * 100, 0)}% → ${br(J.ppc.media_ult8 * 100, 0)}%`, 'average PPC: first 8 × last 8 weeks (target 80%)');
+linhas3(s, [['Cause', `Work packages planned with open constraints (${J.restr_abertas} open constraints).`],
+  ['Impact', 'In W46, 226 m² of roofing were not done: ≈ 1 critical-path day (≈ R$ 49k).'],
+  ['Action · owner', '6-week lookahead: only constraint-free packages enter the plan. PPC team.']]);
+notas(s, 'LÉO', 45, 'PPC, Percent Plan Complete, measures how much of what we planned each week was done. At the start it was 91%, today it is below 40%. The reason is that packages still carrying a constraint, such as an unfinished preceding task or missing equipment, are put into the plan.',
+  `226 m² ÷ 250 m² per working day (average A10 output) ≈ 0.9 working days; 1 critical-path day = R$ 18.3k penalty + R$ 30.9k gain. Non-completion causes: equipment ${cz.EQUIPAMENTO}, preceding task ${cz.SERVICO_ANTERIOR}, productivity ${cz.PRODUTIVIDADE}. Package complete = actual ≥ 97% of target (Annex D). PPC W46 = 60% (B10). A25 entered the W46 plan without its preceding task released.`);
+fonte(s, 'system › Dashboard (Weekly PPC, Pareto of causes) · table 21 + B10 (complete ≥ 97% of target); table 22 + B8.');
 
 const q = J.qual;
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText('Achado 6 · Uma em cada cinco inspeções reprova, com retrabalho concentrado nas fundações', { placeholder: 'title' });
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText('Finding 6 · One inspection in five fails, with rework concentrated in the foundations', { placeholder: 'title' });
 const qa = Object.entries(q.por_atividade).sort((a, b) => b[1] - a[1]);
-s.addChart(pres.charts.BAR, [{ name: 'Hh de retrabalho estimado', labels: qa.map(x => x[0]), values: qa.map(x => +x[1].toFixed(0)) }],
+s.addChart(pres.charts.BAR, [{ name: 'Estimated rework man-hours', labels: qa.map(x => x[0]), values: qa.map(x => +x[1].toFixed(0)) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent3], showValue: true, dataLabelPosition: 'outEnd', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
-destaque(s, '1 em 5', `FVS reprovadas (${q.reprovadas} de ${q.fvs}) · ${br(q.hh_retrab_fvs)} Hh de retrabalho`);
-linhas3(s, [['Causa', 'Inspeção feita só depois do serviço concluído.'],
-  ['Impacto', `${br(q.hh_retrab_rdo)} Hh de retrabalho no RDO (≈ ${mil(q.custo_retrab_rs)}); 420 Hh só nas fundações.`],
-  ['Ação · dono', 'FVS por lote no piso (A12) e na tubulação (A26), antes de liberar o próximo serviço. Qualidade.']]);
-notas(s, 'RAPHAEL', 40, 'Uma em cada cinco inspeções reprova, e o retrabalho se concentra nas fundações. O problema é inspecionar só no fim do serviço. Para o piso e a tubulação, que vêm agora, propomos inspeção por lote, como está no plano de controle.',
-  `Reprovação de 24% nas frentes de Jair Bispo e Lúcia Farias. Custo do retrabalho pela média do custo hora (tabela 05). Ver D11.`);
-fonte(s, 'tabela 23 (FVS) e tabela 16 (hh_retrabalho); custo pela média do custo hora da tabela 05.');
+destaque(s, '1 in 5', `inspections (FVS) failed (${q.reprovadas} of ${q.fvs}) · ${br(q.hh_retrab_fvs)} rework man-hours`);
+linhas3(s, [['Cause', 'Inspection done only after the work is finished.'],
+  ['Impact', `${br(q.hh_retrab_rdo)} rework man-hours in the daily logs (≈ ${mil(q.custo_retrab_rs)}); 420 in the foundations alone.`],
+  ['Action · owner', 'Batch inspection on the floor (A12) and the piping (A26) before releasing the next task. Quality.']]);
+notas(s, 'RAPHAEL', 40, 'One inspection in five fails, and the rework is concentrated in the foundations. The problem is inspecting only at the end of the job. For the floor and the piping, which come next, we propose batch inspections, as set out in the control plan.',
+  `24% failure rate on Jair Bispo's and Lúcia Farias's fronts. Rework cost at the average hourly cost (table 05). See D11.`);
+fonte(s, 'table 23 (quality inspections) and table 16 (hh_retrabalho); cost at the average hourly cost of table 05.');
 
 const cap = J.cap, pt03 = cap.find(c => c.posto === 'PT03');
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Achados' });
-s.addText(`Achado 7 · Pronta, a unidade não atende o pico: o hidrotérmico faz só ${br(pt03.cap / 42000 * 100, 0)}% da demanda`, { placeholder: 'title' });
-s.addChart([{ type: pres.charts.BAR, data: [{ name: 'Capacidade (mil cx/dia)', labels: cap.map(c => c.posto), values: cap.map(c => +(c.cap / 1000).toFixed(1)) }], options: { chartColors: [HX.accent5], barGapWidthPct: 50 } },
-  { type: pres.charts.LINE, data: [{ name: 'Demanda 42 mil', labels: cap.map(c => c.posto), values: cap.map(() => 42) }], options: { chartColors: [HX.accent3], lineSize: 3, lineDataSymbol: 'none' } }],
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
+s.addText(`Finding 7 · Once built, the plant cannot meet peak demand: hot-water treatment covers only ${br(pt03.cap / 42000 * 100, 0)}%`, { placeholder: 'title' });
+s.addChart([{ type: pres.charts.BAR, data: [{ name: 'Capacity (thousand boxes/day)', labels: cap.map(c => c.posto), values: cap.map(c => +(c.cap / 1000).toFixed(1)) }], options: { chartColors: [HX.accent5], barGapWidthPct: 50 } },
+  { type: pres.charts.LINE, data: [{ name: 'Demand 42 thousand', labels: cap.map(c => c.posto), values: cap.map(() => 42) }], options: { chartColors: [HX.accent3], lineSize: 3, lineDataSymbol: 'none' } }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMinVal: 0, ...chartBase });
-destaque(s, `${br(pt03.cap / 42000 * 100, 0)}%`, `da demanda no hidrotérmico PT03 (${br(pt03.cap / 1000, 1)} mil de 42 mil cx/dia)`);
-linhas3(s, [['Causa', 'O projeto manteve os 4 tanques do site atual.'],
-  ['Impacto', 'No pico, 10 mil cx/dia sem tratamento: ≈ R$ 7,4 mil de ganho perdido por du (24% de R$ 30,9 mil).'],
-  ['Ação · dono', 'Pedir já 2 tanques + 1 paletizadora (R$ 1,23 mi; lead time 80 du). Eng. de processos.']]);
-notas(s, 'RAPHAEL', 50, 'Olhamos também a operação que a obra vai entregar. Com o OEE real do site atual, o tratamento hidrotérmico só processa três quartos da demanda de pico. Sem dois tanques a mais e uma paletizadora, a unidade nasce gargalada.',
-  'Ganho perdido no pico ≈ 24% × R$ 30,9 mil/du (proporcional à capacidade que falta). PT05 (paletização) 39,1 mil cx/dia. Embalagem superdimensionada: 28 estações para 19 necessárias. Capacidade = recursos × tempo disponível ÷ ciclo × OEE previsto; takt 1,234 s (Anexo D). Ver D9 e D10.');
-fonte(s, 'tabela 26 e Anexo D (takt 1,234 s; capacidade = recursos × tempo disponível ÷ ciclo × OEE previsto); D9.');
+destaque(s, `${br(pt03.cap / 42000 * 100, 0)}%`, `of demand at hot-water treatment PT03 (${br(pt03.cap / 1000, 1)}k of 42k boxes/day)`);
+linhas3(s, [['Cause', 'The design kept the 4 tanks of the current site.'],
+  ['Impact', 'At peak, 10k boxes/day untreated: ≈ R$ 7.4k of lost gain per working day (24% of R$ 30.9k).'],
+  ['Action · owner', 'Order 2 tanks + 1 palletiser now (R$ 1.23 M; 80 working days lead time). Process eng.']]);
+notas(s, 'RAPHAEL', 50, 'We also looked at the operation the project will deliver. With the real OEE of the current site, hot-water treatment only handles three quarters of peak demand. Without two more tanks and a palletiser, the plant starts life with a bottleneck.',
+  'Lost gain at peak ≈ 24% × R$ 30.9k per working day (in proportion to the missing capacity). PT05 (palletising) 39.1k boxes/day. Packing oversized: 28 stations for 19 needed. Capacity = units × available time ÷ cycle × planned OEE; takt 1.234 s (Annex D). See D9 and D10.');
+fonte(s, 'table 26 and Annex D (takt 1.234 s; capacity = units × available time ÷ cycle × planned OEE); D9.');
 
-// 13 · cenários
-pres.addSection({ title: 'Decisão' });
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decisão' });
-s.addText('Recuperar o prazo tem o menor impacto total, com risco concentrado no fornecedor F10', { placeholder: 'title' });
+// 13 · scenarios
+pres.addSection({ title: 'Decision' });
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decision' });
+s.addText('Recovering the schedule has the lowest total impact, with the risk concentrated on supplier F10', { placeholder: 'title' });
 const H = { fill: { color: HX.dk2 }, color: 'FFFFFF', bold: true, fontSize: 12, align: 'center', valign: 'middle' };
 const cel = (t, o = {}) => ({ text: String(t), options: { fontSize: 12, color: HX.dk1, align: 'center', valign: 'middle', ...o } });
-const rows = [[{ text: '', options: H }, { text: '1. Seguir como está', options: H }, { text: '2. Recuperar o prazo', options: { ...H, fill: { color: HX.accent5 } } }, { text: '3. Replanejar', options: H }],
-  [cel('O que muda', { align: 'left', bold: true }), cel('nada'), cel('2º turno A12 e A26 + câmaras antes'), cel('2º turno só no A12')],
-  [cel('Término', { align: 'left', bold: true }), cel(dt(c1.fim)), cel(dt(c2.fim), { bold: true }), cel(dt(c3.fim))],
-  [cel('Atraso sobre o contrato', { align: 'left', bold: true }), cel(c1.atraso_contrato_du + ' du'), cel('0 du', { bold: true }), cel(c3.atraso_contrato_du + ' du')],
-  [cel('Custo adicional', { align: 'left', bold: true }), cel('R$ 0'), cel(mil(c2.custo_adicional)), cel(mil(c3.custo_adicional))],
-  [cel('Multa evitada', { align: 'left', bold: true }), cel('R$ 0'), cel(mil(c1.multa)), cel(mil(c1.multa - c3.multa))],
-  [cel('Ganho operacional (vs contrato)', { align: 'left', bold: true }), cel('−' + mil(c1.ganho_perdido_vs_contrato)), cel('+' + mil(-c2.ganho_perdido_vs_contrato)), cel('−' + mil(c3.ganho_perdido_vs_contrato))],
-  [cel('Impacto total', { align: 'left', bold: true }), cel(mi(c1.impacto_total), { bold: true, color: HX.accent3 }), cel(mil(c2.impacto_total), { bold: true, color: HX.accent5 }), cel(mi(c3.impacto_total), { bold: true })]];
+const rows = [[{ text: '', options: H }, { text: '1. Carry on as is', options: H }, { text: '2. Recover the schedule', options: { ...H, fill: { color: HX.accent5 } } }, { text: '3. Replan', options: H }],
+  [cel('What changes', { align: 'left', bold: true }), cel('nothing'), cel('night shift A12 and A26 + cold rooms first'), cel('night shift on A12 only')],
+  [cel('Finish', { align: 'left', bold: true }), cel(dt(c1.fim)), cel(dt(c2.fim), { bold: true }), cel(dt(c3.fim))],
+  [cel('Delay vs contract', { align: 'left', bold: true }), cel(c1.atraso_contrato_du + ' wd'), cel('0 wd', { bold: true }), cel(c3.atraso_contrato_du + ' wd')],
+  [cel('Extra cost', { align: 'left', bold: true }), cel('R$ 0'), cel(mil(c2.custo_adicional)), cel(mil(c3.custo_adicional))],
+  [cel('Penalty avoided', { align: 'left', bold: true }), cel('R$ 0'), cel(mil(c1.multa)), cel(mil(c1.multa - c3.multa))],
+  [cel('Operating gain (vs contract)', { align: 'left', bold: true }), cel('−' + mil(c1.ganho_perdido_vs_contrato)), cel('+' + mil(-c2.ganho_perdido_vs_contrato)), cel('−' + mil(c3.ganho_perdido_vs_contrato))],
+  [cel('Total impact', { align: 'left', bold: true }), cel(mi(c1.impacto_total), { bold: true, color: HX.accent3 }), cel(mil(c2.impacto_total), { bold: true, color: HX.accent5 }), cel(mi(c3.impacto_total), { bold: true })]];
 s.addTable(rows, { x: 0.45, y: 1.05, w: 9.1, colW: [2.5, 2.2, 2.2, 2.2], rowH: 0.4, border: { type: 'solid', pt: 0.5, color: 'C9CED6' }, fontFace: THEME.bodyFontFace });
-s.addText('Impacto total = custo adicional + multa + ganho operacional perdido + administração local além da linha de base. Cada du recuperado vale R$ 49,2 mil; o cenário 2 custa ≈ R$ 8 mil por du.',
+s.addText('Total impact = extra cost + penalty + lost operating gain + site management beyond the baseline. Each working day recovered is worth R$ 49.2k; scenario 2 costs ≈ R$ 8k per day. wd = working days.',
   { x: 0.45, y: 4.45, w: 9.1, h: 0.5, fontSize: 12, color: C.text1, margin: 0, isTextBox: true });
-fonte(s, 'scripts/cenarios_custos.py (rede D2 + avanço em 13/11); premissas de custo detalhadas no D12.');
-notas(s, 'LÉO', 70, 'Comparamos três cenários. Seguir como está não custa nada agora, mas gera multa e perda de ganho operacional: R$ 1,81 milhão. Recuperar o prazo custa R$ 266 mil e tem o menor impacto total. O risco está no fornecedor F10: se ele atrasar os tanques, migramos para o cenário 3.', 'Impacto total = custo adicional + multa + ganho operacional perdido + administração local além da linha de base. Cada du vale R$ 49,2 mil; o cenário 2 custa ≈ R$ 8 mil por du. Pico de efetivo nivelado em 161 com instalações provisórias (D4).');
+fonte(s, 'scripts/cenarios_custos.py (D2 network + progress at 13/11); cost assumptions detailed in D12.');
+notas(s, 'LÉO', 70, 'We compared three scenarios. Carrying on as is costs nothing now, but brings the penalty and the lost operating gain: R$ 1.81 million. Recovering the schedule costs R$ 266 thousand and has the lowest total impact. The risk lies with supplier F10: if it delays the tanks, we switch to scenario 3.', 'Total impact = extra cost + penalty + lost operating gain + site management beyond the baseline. Each working day is worth R$ 49.2k; scenario 2 costs ≈ R$ 8k per day. Workforce peak levelled at 161 with temporary facilities (D4).');
 
-// 14 · plano
-s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decisão' });
-s.addText('Plano das próximas quatro semanas', { placeholder: 'title' });
-const plano = [['Semana 47', 'Fechar A10 e liberar o piso na área das câmaras; mobilizar 2º turno da A12', 'Jair Bispo'],
-  ['Semana 47', 'Diligenciar F10: tanques, linha de seleção, portas e sensores; pedir 2 tanques extras', 'Suprimentos'],
-  ['Semana 48', 'Lookahead de 6 semanas; remover restrições de A24, A28–A31', 'Coordenação de PCP'],
-  ['Semana 48', 'Devolver PTAs sem frente; trocar o MUN-01', 'Eng. de equipamentos'],
-  ['Semana 49', 'Iniciar A23 (painéis) 10 du após o piso; contratar equipe noturna para A26', 'Hélio Prado'],
-  ['Semanal', 'FVS por lote no piso; PPC, IDP e IDC no comitê de sexta', 'Qualidade + PCP']];
-s.addTable([[{ text: 'Quando', options: H }, { text: 'Ação', options: H }, { text: 'Dono', options: H }], ...plano.map(r => [cel(r[0], { bold: true }), cel(r[1], { align: 'left' }), cel(r[2])])],
+// 14 · plan
+s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decision' });
+s.addText('Plan for the next four weeks', { placeholder: 'title' });
+const plano = [['Week 47', 'Finish A10 and release the floor in the cold-room area; mobilise the A12 night shift', 'Jair Bispo'],
+  ['Week 47', 'Expedite F10: tanks, sorting line, doors and sensors; order 2 extra tanks', 'Procurement'],
+  ['Week 48', '6-week lookahead; remove the constraints on A24, A28–A31', 'PPC coordination'],
+  ['Week 48', 'Return idle aerial platforms; replace MUN-01', 'Equipment eng.'],
+  ['Week 49', 'Start A23 (panels) 10 working days after the floor; hire the night crew for A26', 'Hélio Prado'],
+  ['Weekly', 'Batch inspections on the floor; PPC, SPI and CPI at the Friday committee', 'Quality + PPC']];
+s.addTable([[{ text: 'When', options: H }, { text: 'Action', options: H }, { text: 'Owner', options: H }], ...plano.map(r => [cel(r[0], { bold: true }), cel(r[1], { align: 'left' }), cel(r[2])])],
   { x: 0.45, y: 1.05, w: 9.1, colW: [1.3, 5.6, 2.2], rowH: 0.44, border: { type: 'solid', pt: 0.5, color: 'C9CED6' }, fontFace: THEME.bodyFontFace });
-s.addText('Ponto de revisão: se até meados de dezembro o F10 confirmar atraso acima de 10 du nos tanques, migrar para o cenário 3 e renegociar a data contratual.',
+s.addText('Review point: if by mid-December F10 confirms a delay of more than 10 working days on the tanks, switch to scenario 3 and renegotiate the contract date.',
   { x: 0.45, y: 4.42, w: 9.1, h: 0.5, fontSize: 12, italic: true, color: C.accent3, margin: 0, isTextBox: true });
-fonte(s, 'decisão do grupo a partir dos achados 1 a 7 e do cenário 2.');
-notas(s, 'RAPHAEL', 50, 'Na prática, o plano das próximas quatro semanas: fechar a cobertura e liberar o piso na área das câmaras, diligenciar o F10, fazer o lookahead de seis semanas e devolver os equipamentos parados. Cada ação tem um dono. E um ponto de revisão: se o F10 confirmar atraso nos tanques, mudamos de cenário.', 'Contratações da equipe noturna: D7. Controle semanal de PPC, IDP e IDC no comitê de sexta: D11.');
+fonte(s, 'group decision based on findings 1 to 7 and scenario 2.');
+notas(s, 'RAPHAEL', 50, 'In practice, the plan for the next four weeks: finish the roof and release the floor in the cold-room area, expedite F10, run the six-week lookahead and return the idle equipment. Each action has an owner. And a review point: if F10 confirms a delay on the tanks, we change scenario.', 'Night crew hiring: D7. Weekly control of PPC, SPI and CPI at the Friday committee: D11.');
 
-// 15 · fechamento
-s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Decisão' });
-s.addText('Decisão pedida', { x: 0.6, y: 0.7, w: 8.8, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
-s.addText(`Aprovar ${mil(c2.custo_adicional)} para recuperar o prazo e R$ 1,23 mi para os tanques e a paletizadora.`, { x: 0.6, y: 1.2, w: 8.6, h: 1.5, fontFace: THEME.headFontFace, fontSize: 28, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
-s.addText(`Sem decisão: término em ${dt(c1.fim)}, ${mil(c1.multa)} de multa e unidade limitada a 31,9 mil caixas por dia no pico.`, { x: 0.6, y: 3.0, w: 8.6, h: 0.8, fontSize: 16, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
-s.addText('Números: sistema de PCP do grupo e scripts do repositório (tabela e filtro indicados em cada slide).', { x: 0.6, y: 4.7, w: 8.6, h: 0.3, fontSize: 11, color: 'CFE0D6', margin: 0, isTextBox: true });
-notas(s, 'LÉO', 20, 'Então a decisão que pedimos é esta. Agora vamos mostrar o sistema ao vivo e lançar o boletim surpresa.', 'Transição para a demo: Dashboard → Modelo 3D (Apresentar, clique em Câmaras frias, Ver previsto) → Lançamentos (boletim) → Copiloto IA.');
+// 15 · closing
+s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Decision' });
+s.addText('Decision requested', { x: 0.6, y: 0.7, w: 8.8, h: 0.4, fontSize: 16, color: C.accent1, bold: true, margin: 0, isTextBox: true });
+s.addText(`Approve ${mil(c2.custo_adicional)} to recover the schedule and R$ 1.23 M for the tanks and the palletiser.`, { x: 0.6, y: 1.2, w: 8.6, h: 1.5, fontFace: THEME.headFontFace, fontSize: 28, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
+s.addText(`Without a decision: finish on ${dt(c1.fim)}, ${mil(c1.multa)} penalty and a plant limited to 31.9 thousand boxes per day at peak.`, { x: 0.6, y: 3.0, w: 8.6, h: 0.8, fontSize: 16, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
+s.addText('Figures: the group\'s PPC system and the repository scripts (table and filter given on each slide).', { x: 0.6, y: 4.7, w: 8.6, h: 0.3, fontSize: 11, color: 'CFE0D6', margin: 0, isTextBox: true });
+notas(s, 'LÉO', 20, 'So this is the decision we are asking for. Now we will show the system live.', 'Transition to the demo: Dashboard → Analysis → Data entry → 3D model (Present, click Cold rooms, Show planned) → AI copilot.');
 
 pres.writeFile({ fileName: OUT }).then(async () => {
   await applyTheme(OUT, THEME);

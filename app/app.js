@@ -4,14 +4,16 @@
    - Todas as fórmulas seguem o Anexo D do enunciado. */
 
 let G = null;            // dados base
+let EN = {};             // tradução PT → EN dos nomes e códigos exibidos (data/en.json)
+const t = v => (v !== null && v !== undefined && EN[v]) || v;
 let LANC = [];           // lançamentos [{id, tabela, dados, autor, criado_em}]
 const charts = {};
 const $ = s => document.querySelector(s);
 
 /* ---------------- formatação ---------------- */
-const nf = (v, d = 0) => isFinite(v) ? v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const nf = (v, d = 0) => isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
 const fR = v => isFinite(v) ? 'R$ ' + nf(v, 0) : '–';
-const fM = v => isFinite(v) ? 'R$ ' + nf(v / 1e6, 2) + ' mi' : '–';
+const fM = v => isFinite(v) ? 'R$ ' + nf(v / 1e6, 2) + ' M' : '–';
 const fP = v => isFinite(v) ? nf(v * 100, 1) + '%' : '–';
 const fD = s => s ? s.split('-').reverse().join('/') : '–';
 const num = v => v === '' || v === null || v === undefined ? NaN : +String(v).replace(',', '.');
@@ -120,15 +122,15 @@ function hhTotal(data) { return rows('15_rdo_mao_de_obra').filter(r => r.data <=
 
 /* ---------------- dashboard ---------------- */
 let REL = null; // números do relatório gerencial na data de status 13/11 (prazo previsto e cenários)
-const fMil = v => 'R$ ' + nf(v / 1e3, 1) + ' mil';
+const fMil = v => 'R$ ' + nf(v / 1e3, 1) + 'k';
 // faixa de decisão no topo: o que acontece sem ação × recomendação do comitê (cenário 2)
 function faixaDecisao() {
   if (!REL?.prazo || !REL?.cenarios) return '';
   const P = REL.prazo, c2 = Object.entries(REL.cenarios).find(([k]) => k.startsWith('2'));
   return `<div class="decisao">
-    <div class="sem"><span class="tag">Sem ação</span> término <b>${fD(P.fim_previsto)}</b> · <b>+${P.atraso_vs_contrato_du} du</b> após o contrato · multa <b>${fMil(P.multa_rs)}</b></div>
-    ${c2 ? `<div class="rec"><span class="tag">Recomendação</span> ${c2[0].replace(/^2\.\s*/, 'cenário 2 · ')}: término <b>${fD(c2[1].fim)}</b> · sem multa · custo adicional <b>${fMil(c2[1].custo_adicional)}</b></div>` : ''}
-    <div class="nota">previsão do relatório gerencial na data de status 13/11/2026</div>
+    <div class="sem"><span class="tag">No action</span> finish <b>${fD(P.fim_previsto)}</b> · <b>+${P.atraso_vs_contrato_du} working days</b> after the contract · penalty <b>${fMil(P.multa_rs)}</b></div>
+    ${c2 ? `<div class="rec"><span class="tag">Recommendation</span> ${t(c2[0]).replace(/^2\.\s*/, 'scenario 2 · ')}: finish <b>${fD(c2[1].fim)}</b> · no penalty · extra cost <b>${fMil(c2[1].custo_adicional)}</b></div>` : ''}
+    <div class="nota">management report forecast at the status date 13/11/2026</div>
   </div>`;
 }
 function kpi(l, v, cls = '', sub = '') { return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}${sub ? '<br>' + sub : ''}</div></div>`; }
@@ -139,14 +141,14 @@ function renderDash() {
   const ult = P.ks.at(-1), ppcUlt = ult ? P.sem[ult].c / P.sem[ult].p : NaN;
   const fimBase = G.du2data[G.fim_du];
   $('#kpis').innerHTML =
-    kpi('Avanço físico real', fP(c.VA / c.BAC), '', 'previsto ' + fP(c.VP / c.BAC)) +
-    kpi('IDP = VA/VP', nf(c.IDP, 2), cl(c.IDP, .95, .85)) +
-    kpi('IDC = VA/CR', nf(c.IDC, 2), cl(c.IDC, .95, .85)) +
-    kpi('Custo real (CR)', fM(c.CR), '', 'VA ' + fM(c.VA)) +
-    kpi('Estimativa no término', fM(c.EAC), c.EAC > c.BAC ? 'bad' : 'ok', 'orçado ' + fM(c.BAC)) +
+    kpi('Actual physical progress', fP(c.VA / c.BAC), '', 'planned ' + fP(c.VP / c.BAC)) +
+    kpi('SPI = EV/PV', nf(c.IDP, 2), cl(c.IDP, .95, .85)) +
+    kpi('CPI = EV/AC', nf(c.IDC, 2), cl(c.IDC, .95, .85)) +
+    kpi('Actual cost (AC)', fM(c.CR), '', 'EV ' + fM(c.VA)) +
+    kpi('Estimate at completion', fM(c.EAC), c.EAC > c.BAC ? 'bad' : 'ok', 'budget ' + fM(c.BAC)) +
     kpi('PPC ' + (ult || ''), fP(ppcUlt), cl(ppcUlt, .8, .6)) +
-    kpi('Término linha de base', fD(fimBase), '', 'contrato 23/03/2027') +
-    (REL?.prazo ? kpi('Término previsto sem ação', fD(REL.prazo.fim_previsto), 'bad', `+${REL.prazo.atraso_vs_contrato_du} du após o contrato · multa ${fMil(REL.prazo.multa_rs)}`) : '');
+    kpi('Baseline finish', fD(fimBase), '', 'contract 23/03/2027') +
+    (REL?.prazo ? kpi('Forecast finish with no action', fD(REL.prazo.fim_previsto), 'bad', `+${REL.prazo.atraso_vs_contrato_du} working days after the contract · penalty ${fMil(REL.prazo.multa_rs)}`) : '');
   $('#decisao').innerHTML = faixaDecisao();
 
   // curva S mensal
@@ -155,44 +157,44 @@ function renderDash() {
   draw('chartS', 'line', {
     labels: pts.map(p => p.m),
     datasets: [
-      { label: 'VP', data: pts.map(p => p.c.VP / 1e6), borderColor: '#6b7385', pointRadius: 0, tension: .2 },
-      { label: 'VA', data: pts.map(p => p.dd <= d ? p.c.VA / 1e6 : null), borderColor: '#2e9e5b', pointRadius: 2, tension: .2 },
-      { label: 'CR', data: pts.map(p => p.dd <= d ? p.c.CR / 1e6 : null), borderColor: '#c0392b', pointRadius: 2, tension: .2 }]
+      { label: 'PV', data: pts.map(p => p.c.VP / 1e6), borderColor: '#6b7385', pointRadius: 0, tension: .2 },
+      { label: 'EV', data: pts.map(p => p.dd <= d ? p.c.VA / 1e6 : null), borderColor: '#2e9e5b', pointRadius: 2, tension: .2 },
+      { label: 'AC', data: pts.map(p => p.dd <= d ? p.c.CR / 1e6 : null), borderColor: '#c0392b', pointRadius: 2, tension: .2 }]
   });
   const ks = P.ks.slice(-16);
   draw('chartPPC', 'bar', {
     labels: ks.map(k => k.slice(5)),
     datasets: [{ label: 'PPC %', data: ks.map(k => P.sem[k].c / P.sem[k].p * 100), backgroundColor: ks.map(k => P.sem[k].c / P.sem[k].p >= .8 ? '#2e9e5b' : '#1f4d3a') },
-      { type: 'line', label: 'meta', data: ks.map(() => 80), borderColor: '#d4880f', pointRadius: 0 }]
+      { type: 'line', label: 'target', data: ks.map(() => 80), borderColor: '#d4880f', pointRadius: 0 }]
   }, { scales: { y: { min: 0, max: 100 } } });
   const cs = Object.entries(P.causas).sort((a, b) => b[1] - a[1]), tot = cs.reduce((s, x) => s + x[1], 0); let acc = 0;
   draw('chartPareto', 'bar', {
-    labels: cs.map(x => x[0]),
-    datasets: [{ label: 'ocorrências', data: cs.map(x => x[1]), backgroundColor: '#3b6ea5', yAxisID: 'y' },
-      { type: 'line', label: '% acum.', data: cs.map(x => (acc += x[1]) / tot * 100), borderColor: '#c0392b', yAxisID: 'y2' }]
+    labels: cs.map(x => t(x[0])),
+    datasets: [{ label: 'occurrences', data: cs.map(x => x[1]), backgroundColor: '#3b6ea5', yAxisID: 'y' },
+      { type: 'line', label: 'cumulative %', data: cs.map(x => (acc += x[1]) / tot * 100), borderColor: '#c0392b', yAxisID: 'y2' }]
   }, { scales: { y: { beginAtZero: true, position: 'left' }, y2: { position: 'right', min: 0, max: 100, grid: { display: false } } } });
   const H = histograma(d);
   draw('chartHist', 'bar', {
     labels: H.ks.map(k => k.slice(2)),
-    datasets: [{ label: 'real', data: H.real, backgroundColor: '#2e9e5b' },
-      { type: 'line', label: 'previsto (linha de base)', data: H.prev, borderColor: '#6b7385', pointRadius: 0, stepped: true },
-      { type: 'line', label: 'máx. canteiro 130', data: H.ks.map(() => 130), borderColor: '#c0392b', borderDash: [4, 4], pointRadius: 0 }]
+    datasets: [{ label: 'actual', data: H.real, backgroundColor: '#2e9e5b' },
+      { type: 'line', label: 'planned (baseline)', data: H.prev, borderColor: '#6b7385', pointRadius: 0, stepped: true },
+      { type: 'line', label: 'site max. 130', data: H.ks.map(() => 130), borderColor: '#c0392b', borderDash: [4, 4], pointRadius: 0 }]
   });
   const F = porFase(c);
   draw('chartFases', 'bar', {
     labels: F.map(f => f.eap),
-    datasets: [{ label: '% previsto', data: F.map(f => f.VP / f.O * 100), backgroundColor: '#c9ced6' },
-      { label: '% real', data: F.map(f => f.VA / f.O * 100), backgroundColor: '#2e9e5b' }]
+    datasets: [{ label: '% planned', data: F.map(f => f.VP / f.O * 100), backgroundColor: '#c9ced6' },
+      { label: '% actual', data: F.map(f => f.VA / f.O * 100), backgroundColor: '#2e9e5b' }]
   }, { scales: { y: { min: 0, max: 100 } } });
 
   // alertas
   const al = [];
-  c.at.filter(a => a.b.critica && a.pPlan - a.pReal > .05).forEach(a => al.push(`<b>Crítica atrasada</b> ${a.id_atividade} ${a.nome_atividade}: real ${fP(a.pReal)} × previsto ${fP(a.pPlan)}`));
-  if (c.IDP < .9) al.push(`<b>Prazo</b>: IDP ${nf(c.IDP, 2)} — ${fM(c.VP - c.VA)} de trabalho previsto não realizado`);
-  if (c.IDC < 1) al.push(`<b>Custo</b>: IDC ${nf(c.IDC, 2)} — estimativa no término ${fM(c.EAC)} (${fM(c.EAC - c.BAC)} acima)`);
-  pedidos(d).filter(p => p.atrasado).slice(0, 5).forEach(p => al.push(`<b>Pedido atrasado</b> ${p.id_pedido} ${p.id_material} (${p.id_fornecedor}) — prometido ${fD(p.data_prometida)}`));
-  limitesPedido(d).filter(x => x.alerta).slice(0, 5).forEach(x => al.push(`<b>Data-limite de pedido</b> ${x.mat} p/ ${x.ativ}: pedir até ${fD(x.limite)}`));
-  $('#alertas').innerHTML = al.map(a => `<li>${a}</li>`).join('') || '<li>Sem alertas.</li>';
+  c.at.filter(a => a.b.critica && a.pPlan - a.pReal > .05).forEach(a => al.push(`<b>Critical and late</b> ${a.id_atividade} ${a.nome_atividade}: actual ${fP(a.pReal)} × planned ${fP(a.pPlan)}`));
+  if (c.IDP < .9) al.push(`<b>Schedule</b>: SPI ${nf(c.IDP, 2)} — ${fM(c.VP - c.VA)} of planned work not done`);
+  if (c.IDC < 1) al.push(`<b>Cost</b>: CPI ${nf(c.IDC, 2)} — estimate at completion ${fM(c.EAC)} (${fM(c.EAC - c.BAC)} over)`);
+  pedidos(d).filter(p => p.atrasado).slice(0, 5).forEach(p => al.push(`<b>Late order</b> ${p.id_pedido} ${p.id_material} (${p.id_fornecedor}) — promised ${fD(p.data_prometida)}`));
+  limitesPedido(d).filter(x => x.alerta).slice(0, 5).forEach(x => al.push(`<b>Order deadline</b> ${x.mat} for ${x.ativ}: order by ${fD(x.limite)}`));
+  $('#alertas').innerHTML = al.map(a => `<li>${a}</li>`).join('') || '<li>No alerts.</li>';
 }
 function draw(id, type, data, options = {}) {
   if (charts[id]) charts[id].destroy();
@@ -248,50 +250,59 @@ function renderAnalises() {
   const tr = (cells, cls = '') => `<tr class="${cls}">` + cells.map(x => `<td class="${typeof x === 'string' && !/^R\$|%$|^[\d.,–-]+$/.test(x) ? '' : 'num'}">${x}</td>`).join('') + '</tr>';
   const lf = F.map(f => tr([f.eap + ' ' + f.fase, fR(f.O), fP(f.VP / f.O), fP(f.VA / f.O), fR(f.VP), fR(f.VA), fR(f.CR), fR(f.VA - f.VP), fR(f.VA - f.CR), nf(f.VA / f.VP, 2), nf(f.VA / f.CR, 2)]));
   lf.push(tr(['<b>TOTAL</b>', fR(c.BAC), fP(c.VP / c.BAC), fP(c.VA / c.BAC), fR(c.VP), fR(c.VA), fR(c.CR), fR(c.VA - c.VP), fR(c.VA - c.CR), nf(c.IDP, 2), nf(c.IDC, 2)]));
-  tabela('#tabFases', ['Fase', 'Orçamento', '% prev.', '% real', 'VP', 'VA', 'CR', 'VPr (VA−VP)', 'VC (VA−CR)', 'IDP', 'IDC'], lf);
+  tabela('#tabFases', ['Phase', 'Budget', '% planned', '% actual', 'PV', 'EV', 'AC', 'SV (EV−PV)', 'CV (EV−AC)', 'SPI', 'CPI'], lf);
   $('#tabFases').insertAdjacentHTML('afterend', '');
-  tabela('#tabAtiv', ['Ativ.', 'Nome', 'Fase', 'Dur. (du)', 'Início LB', 'Término LB', 'Folga', '% prev.', '% real', 'VP', 'VA', 'CR'],
+  tabela('#tabAtiv', ['Act.', 'Name', 'WBS', 'Dur. (wd)', 'Baseline start', 'Baseline finish', 'Float', '% planned', '% actual', 'PV', 'EV', 'AC'],
     c.at.map(a => tr([a.id_atividade, a.nome_atividade, a.codigo_eap, a.b.duracao_du, fD(a.b.inicio_cedo), fD(a.b.termino_cedo), a.b.folga_total_du, fP(a.pPlan), fP(a.pReal), fR(a.VP), fR(a.VA), fR(a.CR)], a.b.critica ? 'crit' : '')));
 
   const R = rup(d);
   const sel = R.L.length > 10 ? R.L.slice(0, 5).concat(R.L.slice(-5)) : R.L;
-  tabela('#tabRup', ['Ativ.', 'Encarregado', 'RUP orçada', 'RUP real', 'Desvio'],
+  tabela('#tabRup', ['Act.', 'Foreman', 'Budgeted RUP', 'Actual RUP', 'Deviation'],
     sel.map((r, i) => tr([r.id + ' ' + r.nome.slice(0, 28), r.enc, nf(r.orc, 3), nf(r.real, 3), fP(r.desvio)], r.desvio > 0 ? 'crit' : '')));
-  if (R.L.length > 10) $('#tabRup').rows[6].insertAdjacentHTML('beforebegin', '<tr><td colspan="5" class="hint">… 5 piores acima · 5 melhores abaixo</td></tr>');
-  tabela('#tabRupEnc', ['Encarregado', 'Atividades', 'Hh reais', 'Hh orçadas p/ o executado', 'Real ÷ orçado'],
+  if (R.L.length > 10) $('#tabRup').rows[6].insertAdjacentHTML('beforebegin', '<tr><td colspan="5" class="hint">… 5 worst above · 5 best below</td></tr>');
+  tabela('#tabRupEnc', ['Foreman', 'Activities', 'Actual man-hours', 'Budgeted man-hours for work done', 'Actual ÷ budget'],
     Object.entries(R.enc).map(([e, x]) => tr([e, x.n, nf(x.hh, 0), nf(x.hhOrc, 0), fP(x.hh / x.hhOrc)], x.hh > x.hhOrc ? 'crit' : '')));
   const m = rows('15_rdo_mao_de_obra').filter(r => r.data <= d);
   const pv = m.reduce((s, r) => s + num(r.efetivo_previsto), 0), pr = m.reduce((s, r) => s + num(r.efetivo_presente), 0);
-  $('#absent').innerHTML = `Absenteísmo acumulado: <b>${fP(1 - pr / pv)}</b> (${nf(pv - pr)} faltas em ${nf(pv)} homens-dia previstos) · Hh apontadas: <b>${nf(hhTotal(d), 1)}</b>`;
+  $('#absent').innerHTML = `Cumulative absenteeism: <b>${fP(1 - pr / pv)}</b> (${nf(pv - pr)} absences out of ${nf(pv)} planned man-days) · Man-hours logged: <b>${nf(hhTotal(d), 1)}</b>`;
 
   const P = pedidos(d).filter(p => p.aberto);
-  tabela('#tabPedidos', ['Pedido', 'Material', 'Ativ.', 'Forn.', 'Pedido em', 'Necessidade', 'Prometida', 'Situação'],
-    P.map(p => tr([p.id_pedido, p.id_material, p.id_atividade, p.id_fornecedor, fD(p.data_pedido), fD(p.data_necessidade_obra), fD(p.data_prometida), p.atrasado ? 'ATRASADO' : 'em aberto'], p.atrasado ? 'crit' : '')));
+  tabela('#tabPedidos', ['Order', 'Material', 'Act.', 'Supplier', 'Ordered on', 'Needed on site', 'Promised', 'Status'],
+    P.map(p => tr([p.id_pedido, p.id_material, p.id_atividade, p.id_fornecedor, fD(p.data_pedido), fD(p.data_necessidade_obra), fD(p.data_prometida), p.atrasado ? 'LATE' : 'open'], p.atrasado ? 'crit' : '')));
   const fo = {};
   pedidos(d).forEach(p => { const x = fo[p.id_fornecedor] = fo[p.id_fornecedor] || { n: 0, ent: 0, atr: 0, soma: 0, abertoAtr: 0 }; x.n++; if (p.atrasoEntrega !== null) { x.ent++; x.soma += p.atrasoEntrega; if (p.atrasoEntrega > 0) x.atr++; } if (p.atrasado) x.abertoAtr++; });
   const nomes = Object.fromEntries(G.tabelas['10_fornecedores'].map(f => [f.id_fornecedor, f.nome_fornecedor]));
-  tabela('#tabForn', ['Fornecedor', 'Pedidos', 'Entregues', 'Entregues c/ atraso', 'Atraso médio (du)', 'Em atraso hoje'],
+  tabela('#tabForn', ['Supplier', 'Orders', 'Delivered', 'Delivered late', 'Average delay (wd)', 'Late today'],
     Object.entries(fo).sort((a, b) => b[1].soma / b[1].ent - a[1].soma / a[1].ent).map(([f, x]) => tr([f + ' ' + (nomes[f] || ''), x.n, x.ent, x.atr, nf(x.soma / x.ent, 1), x.abertoAtr], x.soma / x.ent > 2 ? 'crit' : '')));
-  tabela('#tabEquip', ['Tipo', 'Diárias apontadas', 'Horas disp.', 'Operando', 'Disponibilidade', 'Utilização', 'Falhas', 'MTBF (h)', 'MTTR (h)', 'Ociosas (h)', 'Dias sem atividade'],
+  tabela('#tabEquip', ['Type', 'Days logged', 'Available h', 'Operating h', 'Availability', 'Utilisation', 'Failures', 'MTBF (h)', 'MTTR (h)', 'Idle (h)', 'Days with no activity'],
     equipamentos(d).map(e => tr([e.tipo, e.dias, nf(e.disp, 0), nf(e.op, 0), fP(e.dispon), fP(e.util), e.f, nf(e.mtbf, 1), nf(e.mttr, 1), nf(e.oc, 0), e.semAtiv], e.util < .6 ? 'crit' : '')));
 }
 
 /* ---------------- R3 · telas de lançamento ---------------- */
 const TELAS = {
-  '15_rdo_mao_de_obra': 'RDO · mão de obra', '16_rdo_producao': 'RDO · produção e ocorrências',
-  '17_equipamentos_apontamento': 'Equipamentos (apontamento diário)', '18_compras_pedidos': 'Pedido de compra',
-  '19_estoque_movimentos': 'Recebimento / requisição de material', '21_plano_semanal': 'Plano semanal e fechamento',
-  '22_restricoes': 'Restrições (lookahead)', '23_inspecoes_qualidade': 'FVS (inspeção de serviço)',
-  '24_ocorrencias_seguranca': 'Ocorrências de segurança', '20_custos_apropriados': 'Custos (apropriação)'
+  '15_rdo_mao_de_obra': 'Daily log (RDO) · labour', '16_rdo_producao': 'Daily log (RDO) · output and events',
+  '17_equipamentos_apontamento': 'Equipment (daily log)', '18_compras_pedidos': 'Purchase order',
+  '19_estoque_movimentos': 'Material receipt / issue', '21_plano_semanal': 'Weekly plan and close-out',
+  '22_restricoes': 'Constraints (lookahead)', '23_inspecoes_qualidade': 'Quality inspection (FVS)',
+  '24_ocorrencias_seguranca': 'Safety incidents', '20_custos_apropriados': 'Costs (allocation)'
 };
 // rótulos legíveis dos campos (o nome técnico continua o mesmo nos dados)
-const ROTULO = { data: 'Data', id_atividade: 'Atividade', funcao: 'Função', efetivo_previsto: 'Efetivo previsto', efetivo_presente: 'Efetivo presente',
-  horas_normais: 'Horas normais', horas_extras: 'Horas extras', id_equipamento: 'Equipamento', id_material: 'Material', id_fornecedor: 'Fornecedor',
-  quantidade_executada: 'Quantidade executada', hh_retrabalho: 'Hh de retrabalho', observacao: 'Observação', id_pedido: 'Pedido', id_zona: 'Zona',
-  numero_falhas: 'Nº de falhas', valor_rs: 'Valor (R$)', codigo_eap: 'Código EAP', tipo_movimento: 'Tipo de movimento', id_pacote: 'Pacote',
-  meta_quantidade: 'Meta', quantidade_realizada: 'Realizado', concluido: 'Concluído?', causa_nao_cumprimento: 'Causa de não cumprimento',
-  id_restricao: 'Restrição', tipo_restricao: 'Tipo de restrição', id_inspecao: 'Inspeção (FVS)', itens_verificados: 'Itens verificados',
-  itens_reprovados: 'Itens reprovados', id_ocorrencia: 'Ocorrência', id_lancamento: 'Lançamento' };
+const ROTULO = { data: 'Date', id_atividade: 'Activity', funcao: 'Trade', efetivo_previsto: 'Planned headcount', efetivo_presente: 'Headcount present',
+  horas_normais: 'Normal hours', horas_extras: 'Overtime hours', id_equipamento: 'Equipment', id_material: 'Material', id_fornecedor: 'Supplier',
+  quantidade_executada: 'Quantity done', hh_retrabalho: 'Rework man-hours', observacao: 'Notes', id_pedido: 'Order', id_zona: 'Zone',
+  numero_falhas: 'No. of failures', valor_rs: 'Amount (R$)', codigo_eap: 'WBS code', tipo_movimento: 'Movement type', id_pacote: 'Work package',
+  meta_quantidade: 'Target', quantidade_realizada: 'Achieved', concluido: 'Completed?', causa_nao_cumprimento: 'Reason not completed',
+  id_restricao: 'Constraint', tipo_restricao: 'Constraint type', id_inspecao: 'Inspection (FVS)', itens_verificados: 'Items checked',
+  itens_reprovados: 'Items rejected', id_ocorrencia: 'Incident', id_lancamento: 'Entry',
+  ocorrencia: 'Event', horas_perdidas_chuva: 'Hours lost to rain', horas_perdidas_equipamento: 'Hours lost to equipment', horas_paradas_material: 'Hours stopped for material',
+  horas_disponiveis: 'Available hours', horas_operando: 'Operating hours', horas_manutencao_corretiva: 'Corrective maintenance hours', horas_manutencao_preventiva: 'Preventive maintenance hours',
+  horas_ociosas: 'Idle hours', horimetro: 'Hour meter', data_pedido: 'Order date', data_necessidade_obra: 'Needed on site', data_prometida: 'Promised date', data_entrega: 'Delivery date',
+  quantidade_pedida: 'Quantity ordered', preco_unitario_rs: 'Unit price (R$)', frete_expresso: 'Express freight?', frete_rs: 'Freight (R$)', comprador: 'Buyer', tipo_pedido: 'Order type',
+  quantidade: 'Quantity', quantidade_rejeitada_fvm: 'Quantity rejected (FVM)', documento: 'Document', data_requisicao: 'Request date', data_inicio_semana: 'Week start',
+  semana: 'Week', encarregado: 'Foreman', unidade: 'Unit', data_identificacao: 'Identified on', data_necessaria: 'Needed by', data_remocao: 'Removed on',
+  responsavel: 'Owner', status: 'Status', descricao: 'Description', lote: 'Lot', resultado: 'Result', hh_retrabalho_estimado: 'Estimated rework man-hours',
+  tipo: 'Type', funcao_envolvida: 'Trade involved', dias_perdidos: 'Days lost', categoria: 'Category', fornecedor: 'Supplier / payee',
+  chuva_no_dia: 'Rain that day?', houve_hora_extra_no_dia: 'Overtime that day?' };
 const rotulo = c => ROTULO[c] || (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_rs$/, ' (R$)').replace(/_du$/, ' (du)').replace(/_pct$/, ' (%)').replace(/_/g, ' ');
 // listas com código + nome (a pessoa escolhe pelo nome, o sistema grava o código)
 const NOMES = {
@@ -303,42 +314,42 @@ const NOMES = {
   funcao_envolvida: () => G.tabelas['05_funcoes_mao_de_obra'].map(f => [f.funcao, f.nome_funcao])
 };
 function renderForm() {
-  const t = $('#formTabela').value, base = G.tabelas[t];
+  const tb = $('#formTabela').value, base = G.tabelas[tb];
   const cols = Object.keys(base[0]);
   $('#form').innerHTML = cols.map(c => {
     const vals = [...new Set(base.map(r => r[c]).filter(v => v !== null && v !== ''))];
-    const isNum = NUMCOLS.has(t + '.' + c), r = rotulo(c);
+    const isNum = NUMCOLS.has(tb + '.' + c), r = rotulo(c);
     if (c.startsWith('data')) return `<label>${r}<input type="date" name="${c}" value="${c === 'data' ? localStorage.getItem('pcp_ultima_data') || '' : ''}"></label>`;
-    if (NOMES[c]) return `<label>${r}<input name="${c}" list="dl_${c}" placeholder="digite o código ou o nome"><datalist id="dl_${c}">${NOMES[c]().map(([v, n]) => `<option value="${v}">${v} · ${n}</option>`).join('')}</datalist></label>`;
+    if (NOMES[c]) return `<label>${r}<input name="${c}" list="dl_${c}" placeholder="type the code or the name"><datalist id="dl_${c}">${NOMES[c]().map(([v, n]) => `<option value="${v}">${v} · ${n}</option>`).join('')}</datalist></label>`;
     if (!isNum && vals.length && vals.length <= 40)
-      return `<label>${r}<input name="${c}" list="dl_${c}"><datalist id="dl_${c}">${vals.sort().map(o => `<option value="${o}">`).join('')}</datalist></label>`;
+      return `<label>${r}<input name="${c}" list="dl_${c}"><datalist id="dl_${c}">${vals.sort().map(o => `<option value="${o}">${t(o) !== o ? t(o) : ''}</option>`).join('')}</datalist></label>`;
     return `<label>${r}<input name="${c}" ${isNum ? 'type="number" step="any"' : ''}${c === 'horas_extras' ? ' value="0"' : ''}></label>`;
   }).join('');
   renderLancTab();
 }
 function renderLancTab() {
-  const t = $('#formTabela').value, L = LANC.filter(l => l.tabela === t);
-  const cols = Object.keys(G.tabelas[t][0]);
-  $('#lancInfo').textContent = `(${L.length} lançado(s) · ${G.tabelas[t].length} do histórico)`;
-  $('#tabLanc').innerHTML = L.length ? '<tr><th></th><th>por</th>' + cols.map(c => `<th>${rotulo(c)}</th>`).join('') + '</tr>' +
+  const tb = $('#formTabela').value, L = LANC.filter(l => l.tabela === tb);
+  const cols = Object.keys(G.tabelas[tb][0]);
+  $('#lancInfo').textContent = `(${L.length} entered · ${G.tabelas[tb].length} from history)`;
+  $('#tabLanc').innerHTML = L.length ? '<tr><th></th><th>by</th>' + cols.map(c => `<th>${rotulo(c)}</th>`).join('') + '</tr>' +
     L.map(l => `<tr><td><button class="danger mini" data-id="${l.id}">x</button></td><td>${l.autor || ''}</td>` + cols.map(c => `<td>${l.dados[c] ?? ''}</td>`).join('') + '</tr>').join('')
-    : '<tr><td>Nenhum lançamento nesta tela.</td></tr>';
+    : '<tr><td>No entries on this form yet.</td></tr>';
   // apagar em dois cliques (sem janela de confirmação, que alguns navegadores bloqueiam)
   document.querySelectorAll('#tabLanc button').forEach(b => b.onclick = () => {
     if (b.dataset.ok) return apagar(b.dataset.id);
-    b.dataset.ok = '1'; b.textContent = 'apagar?'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'x'; }, 4000);
+    b.dataset.ok = '1'; b.textContent = 'delete?'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'x'; }, 4000);
   });
 }
 $('#btnLancar').onclick = async e => {
   e.preventDefault();
   const autor = $('#autor').value.trim();
-  if (!autor) { $('#formMsg').textContent = ' informe quem lança'; return; }
+  if (!autor) { $('#formMsg').textContent = ' enter who is submitting'; return; }
   localStorage.setItem('pcp_autor', autor);
   const dados = {}; new FormData($('#form')).forEach((v, k) => dados[k] = v);
-  if ('data' in dados && !dados.data) { $('#formMsg').textContent = ' informe a data'; return; }
+  if ('data' in dados && !dados.data) { $('#formMsg').textContent = ' enter the date'; return; }
   if (dados.data) localStorage.setItem('pcp_ultima_data', dados.data);
   await salvar({ tabela: $('#formTabela').value, dados, autor });
-  $('#formMsg').innerHTML = ` <span class="okMsg">✓ lançado por ${autor} · ${TELAS[$('#formTabela').value]}</span>`;
+  $('#formMsg').innerHTML = ` <span class="okMsg">✓ submitted by ${autor} · ${TELAS[$('#formTabela').value]}</span>`;
   $('#form').querySelectorAll('input:not([type=date])').forEach(i => i.value = i.name === 'horas_extras' ? '0' : '');
 };
 
@@ -352,16 +363,16 @@ async function carregarLanc() {
     try {
       const r = await fetch(`${SB.url}/rest/v1/lancamentos?select=*&order=id`, { headers: sbH() });
       if (!r.ok) throw new Error(r.status + ' ' + await r.text());
-      LANC = await r.json(); setSync('nuvem ✓', true); return;
-    } catch (e) { setSync('nuvem ✗ (local)', false); console.error(e); }
-  } else setSync('modo local', false);
+      LANC = await r.json(); setSync('cloud ✓', true); return;
+    } catch (e) { setSync('cloud ✗ (local)', false); console.error(e); }
+  } else setSync('local mode', false);
   try { LANC = JSON.parse(localStorage.getItem('pcp_lanc') || '[]'); } catch { LANC = []; }
 }
 async function salvar(l) {
   if (sbOn()) {
     const r = await fetch(`${SB.url}/rest/v1/lancamentos`, { method: 'POST', headers: sbH(), body: JSON.stringify(l) });
     if (r.ok) { await carregarLanc(); return refresh(); }
-    alert('Erro ao gravar no Supabase: ' + await r.text());
+    alert('Error saving to Supabase: ' + await r.text());
   }
   LANC.push({ ...l, id: 'L' + Date.now(), criado_em: new Date().toISOString() });
   localStorage.setItem('pcp_lanc', JSON.stringify(LANC.filter(x => String(x.id).startsWith('L'))));
@@ -370,7 +381,7 @@ async function salvar(l) {
 async function apagar(id) {
   if (sbOn() && !String(id).startsWith('L')) {
     const r = await fetch(`${SB.url}/rest/v1/lancamentos?id=eq.${id}`, { method: 'DELETE', headers: sbH() });
-    if (!r.ok) alert('Erro ao apagar no Supabase: ' + await r.text());
+    if (!r.ok) alert('Error deleting in Supabase: ' + await r.text());
   }
   else { LANC = LANC.filter(l => l.id !== id); localStorage.setItem('pcp_lanc', JSON.stringify(LANC)); }
   await carregarLanc(); refresh();
@@ -385,13 +396,13 @@ $('#btnSb').onclick = async () => {
 /* ---------------- números de controle ---------------- */
 function renderControle() {
   const linhas = [
-    ['Linhas da tabela 15 (sem duplicatas) — histórico', 691, G.tabelas['15_rdo_mao_de_obra'].length, 0],
-    ['Hh apontadas até 06/11/2026', 53222.4, hhTotal('2026-11-06'), 1],
-    ['Custo direto apropriado até 06/11/2026', 11419304.12, calc('2026-11-06').CR, 2],
-    ['Pedidos de compra emitidos até 06/11/2026', 124, rows('18_compras_pedidos').filter(p => p.data_pedido <= '2026-11-06').length, 0],
-    ['Hh apontadas até 13/11/2026 (após semana de campo)', 55086.8, hhTotal('2026-11-13'), 1],
-    ['Custo direto apropriado até 13/11/2026 (após semana de campo)', 11689047.31, calc('2026-11-13').CR, 2]];
-  tabela('#tabControle', ['Conferência', 'Dossiê', 'Sistema', 'Bate?'],
+    ['Rows in table 15 (no duplicates) — history', 691, G.tabelas['15_rdo_mao_de_obra'].length, 0],
+    ['Man-hours logged up to 06/11/2026', 53222.4, hhTotal('2026-11-06'), 1],
+    ['Direct cost allocated up to 06/11/2026', 11419304.12, calc('2026-11-06').CR, 2],
+    ['Purchase orders issued up to 06/11/2026', 124, rows('18_compras_pedidos').filter(p => p.data_pedido <= '2026-11-06').length, 0],
+    ['Man-hours logged up to 13/11/2026 (after field week)', 55086.8, hhTotal('2026-11-13'), 1],
+    ['Direct cost allocated up to 13/11/2026 (after field week)', 11689047.31, calc('2026-11-13').CR, 2]];
+  tabela('#tabControle', ['Check', 'Dossier', 'System', 'Match?'],
     linhas.map(([l, e, s, d]) => `<tr><td>${l}</td><td class="num">${nf(e, d)}</td><td class="num">${nf(s, d)}</td><td>${Math.abs(e - s) < 0.05 ? '✔' : '✘'}</td></tr>`));
 }
 
@@ -409,12 +420,12 @@ function contextoIA() {
       real_pct: pc(a.pReal), previsto_pct: pc(a.pPlan), orcado_rs: r2(a.O), custo_real_rs: r2(a.CR), encarregado: a.encarregado })),
     fases: porFase(c).map(f => ({ fase: f.fase, IDP: r2(f.VA / f.VP), IDC: r2(f.VA / f.CR), orcado_rs: r2(f.O) })),
     ppc_semanas: Object.fromEntries(p.ks.slice(-8).map(k => [k, pc(p.sem[k].c / p.sem[k].p)])),
-    causas_nao_cumprimento: p.causas,
+    causas_nao_cumprimento: Object.fromEntries(Object.entries(p.causas).map(([k, v]) => [t(k), v])),
     // resumo pronto para "por que está atrasada?": críticas mais atrasadas + principais causas do PPC
     resumo_atraso: {
       criticas_mais_atrasadas: c.at.filter(a => a.b.critica && a.pPlan - a.pReal > 0.05).sort((a, b) => (b.pPlan - b.pReal) - (a.pPlan - a.pReal)).slice(0, 3)
         .map(a => ({ id: a.id_atividade, nome: a.nome_atividade, real_pct: pc(a.pReal), previsto_pct: pc(a.pPlan) })),
-      principais_causas_ppc: Object.entries(p.causas || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([causa, n]) => ({ causa, ocorrencias: n })),
+      principais_causas_ppc: Object.entries(p.causas || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([causa, n]) => ({ causa: t(causa), ocorrencias: n })),
       IDP: r2(c.IDP)
     },
     rup: rup(data).L.map(x => ({ id: x.id, encarregado: x.enc, orcada: r2(x.orc), real: r2(x.real), desvio_pct: pc(x.desvio) })),
@@ -460,7 +471,7 @@ function contextoRecursos(d) {
 /* ---------------- API p/ o modelo 3D e o copiloto ---------------- */
 window.PCP = {
   zonas: () => G.tabelas['13_layout_zonas'],
-  calc, D, fP, fD, contextoIA,
+  calc, D, fP, fD, contextoIA, t,
   datas: () => G.tabelas['11_calendario'].filter(c => c.dia_util_projeto && c.data <= '2027-03-31').map(c => c.data)
 };
 
@@ -485,6 +496,12 @@ function refresh() {
 if (window.Chart) Chart.defaults.font.size = 13; // leitura no projetor
 (async function init() {
   G = await (await fetch('data/g3.json')).json();
+  try { EN = await (await fetch('data/en.json')).json(); } catch { EN = {}; }
+  // nomes exibidos em inglês (os códigos e as categorias usadas nos cálculos não mudam)
+  [['02_eap', 'descricao'], ['03_atividades', 'nome_atividade'], ['03_atividades', 'fase'], ['05_funcoes_mao_de_obra', 'nome_funcao'], ['06_equipamentos', 'descricao'],
+   ['08_materiais', 'descricao'], ['13_layout_zonas', 'nome_zona'], ['26_processo_postos', 'nome_posto'], ['21_plano_semanal', 'encarregado'], ['21_plano_semanal', 'unidade'],
+   ['22_restricoes', 'responsavel'], ['20_custos_apropriados', 'fornecedor'], ['16_rdo_producao', 'observacao']]
+    .forEach(([tb, col]) => (G.tabelas[tb] || []).forEach(r => { if (r[col] != null) r[col] = t(r[col]); }));
   try { REL = await (await fetch('data/copiloto.json')).json(); } catch { REL = null; }
   for (const [t, rs] of Object.entries(G.tabelas)) if (rs[0]) for (const k in rs[0]) if (rs.every(r => r[k] === null || typeof r[k] === 'number')) NUMCOLS.add(t + '.' + k);
   $('#formTabela').innerHTML = Object.entries(TELAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
