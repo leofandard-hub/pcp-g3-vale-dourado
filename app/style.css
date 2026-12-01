@@ -146,3 +146,15 @@ nav .ic{margin-right:6px}
 .grid3 canvas{max-height:300px}
 .okMsg{background:#e6f4ea;color:#1b5e33;padding:4px 10px;border-radius:5px;font-weight:600}
 .mapform label{font-weight:600;font-size:13px}
+
+/* mangas: logo no cabeçalho, ilustração no rodapé do menu lateral e no copiloto vazio */
+.marca{display:flex;align-items:center;gap:12px}
+.logo{height:44px;width:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.navArt{display:none}
+@media (min-width:1100px) and (min-height:640px){
+  .navArt{display:block;margin-top:auto;padding:12px 6px 70px;text-align:center}
+  .navArt img{width:100%;max-width:190px;height:auto;filter:drop-shadow(0 6px 10px rgba(120,70,0,.18))}
+  .navArt span{display:block;margin-top:6px;font-size:12px;color:#8a919e;line-height:1.35}
+}
+#respostasIA:empty{min-height:230px;background:url(img/manga_inteira.webp) center 18px/auto 150px no-repeat}
+#respostasIA:empty::after{content:"Ask a question or pick one of the suggestions above.";display:block;padding-top:180px;text-align:center;color:#8a919e;font-size:14px}
