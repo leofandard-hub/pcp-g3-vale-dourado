@@ -142,9 +142,9 @@ function renderDash() {
   const fimBase = G.du2data[G.fim_du];
   $('#kpis').innerHTML =
     kpi('Actual physical progress', fP(c.VA / c.BAC), '', 'planned ' + fP(c.VP / c.BAC)) +
-    kpi('SPI = EV/PV', nf(c.IDP, 2), cl(c.IDP, .95, .85)) +
-    kpi('CPI = EV/AC', nf(c.IDC, 2), cl(c.IDC, .95, .85)) +
-    kpi('Actual cost (AC)', fM(c.CR), '', 'EV ' + fM(c.VA)) +
+    kpi('IDP = VA/VP', nf(c.IDP, 2), cl(c.IDP, .95, .85)) +
+    kpi('IDC = VA/CR', nf(c.IDC, 2), cl(c.IDC, .95, .85)) +
+    kpi('Actual cost (CR)', fM(c.CR), '', 'VA ' + fM(c.VA)) +
     kpi('Estimate at completion', fM(c.EAC), c.EAC > c.BAC ? 'bad' : 'ok', 'budget ' + fM(c.BAC)) +
     kpi('PPC ' + (ult || ''), fP(ppcUlt), cl(ppcUlt, .8, .6)) +
     kpi('Baseline finish', fD(fimBase), '', 'contract 23/03/2027') +
@@ -157,9 +157,9 @@ function renderDash() {
   draw('chartS', 'line', {
     labels: pts.map(p => p.m),
     datasets: [
-      { label: 'PV', data: pts.map(p => p.c.VP / 1e6), borderColor: '#6b7385', pointRadius: 0, tension: .2 },
-      { label: 'EV', data: pts.map(p => p.dd <= d ? p.c.VA / 1e6 : null), borderColor: '#2e9e5b', pointRadius: 2, tension: .2 },
-      { label: 'AC', data: pts.map(p => p.dd <= d ? p.c.CR / 1e6 : null), borderColor: '#c0392b', pointRadius: 2, tension: .2 }]
+      { label: 'VP', data: pts.map(p => p.c.VP / 1e6), borderColor: '#6b7385', pointRadius: 0, tension: .2 },
+      { label: 'VA', data: pts.map(p => p.dd <= d ? p.c.VA / 1e6 : null), borderColor: '#2e9e5b', pointRadius: 2, tension: .2 },
+      { label: 'CR', data: pts.map(p => p.dd <= d ? p.c.CR / 1e6 : null), borderColor: '#c0392b', pointRadius: 2, tension: .2 }]
   });
   const ks = P.ks.slice(-16);
   draw('chartPPC', 'bar', {
@@ -190,8 +190,8 @@ function renderDash() {
   // alertas
   const al = [];
   c.at.filter(a => a.b.critica && a.pPlan - a.pReal > .05).forEach(a => al.push(`<b>Critical and late</b> ${a.id_atividade} ${a.nome_atividade}: actual ${fP(a.pReal)} × planned ${fP(a.pPlan)}`));
-  if (c.IDP < .9) al.push(`<b>Schedule</b>: SPI ${nf(c.IDP, 2)} — ${fM(c.VP - c.VA)} of planned work not done`);
-  if (c.IDC < 1) al.push(`<b>Cost</b>: CPI ${nf(c.IDC, 2)} — estimate at completion ${fM(c.EAC)} (${fM(c.EAC - c.BAC)} over)`);
+  if (c.IDP < .9) al.push(`<b>Schedule</b>: IDP ${nf(c.IDP, 2)} — ${fM(c.VP - c.VA)} of planned work not done`);
+  if (c.IDC < 1) al.push(`<b>Cost</b>: IDC ${nf(c.IDC, 2)} — estimate at completion ${fM(c.EAC)} (${fM(c.EAC - c.BAC)} over)`);
   pedidos(d).filter(p => p.atrasado).slice(0, 5).forEach(p => al.push(`<b>Late order</b> ${p.id_pedido} ${p.id_material} (${p.id_fornecedor}) — promised ${fD(p.data_prometida)}`));
   limitesPedido(d).filter(x => x.alerta).slice(0, 5).forEach(x => al.push(`<b>Order deadline</b> ${x.mat} for ${x.ativ}: order by ${fD(x.limite)}`));
   $('#alertas').innerHTML = al.map(a => `<li>${a}</li>`).join('') || '<li>No alerts.</li>';
@@ -250,9 +250,9 @@ function renderAnalises() {
   const tr = (cells, cls = '') => `<tr class="${cls}">` + cells.map(x => `<td class="${typeof x === 'string' && !/^R\$|%$|^[\d.,–-]+$/.test(x) ? '' : 'num'}">${x}</td>`).join('') + '</tr>';
   const lf = F.map(f => tr([f.eap + ' ' + f.fase, fR(f.O), fP(f.VP / f.O), fP(f.VA / f.O), fR(f.VP), fR(f.VA), fR(f.CR), fR(f.VA - f.VP), fR(f.VA - f.CR), nf(f.VA / f.VP, 2), nf(f.VA / f.CR, 2)]));
   lf.push(tr(['<b>TOTAL</b>', fR(c.BAC), fP(c.VP / c.BAC), fP(c.VA / c.BAC), fR(c.VP), fR(c.VA), fR(c.CR), fR(c.VA - c.VP), fR(c.VA - c.CR), nf(c.IDP, 2), nf(c.IDC, 2)]));
-  tabela('#tabFases', ['Phase', 'Budget', '% planned', '% actual', 'PV', 'EV', 'AC', 'SV (EV−PV)', 'CV (EV−AC)', 'SPI', 'CPI'], lf);
+  tabela('#tabFases', ['Phase', 'Budget', '% planned', '% actual', 'VP', 'VA', 'CR', 'VPr (VA−VP)', 'VC (VA−CR)', 'IDP', 'IDC'], lf);
   $('#tabFases').insertAdjacentHTML('afterend', '');
-  tabela('#tabAtiv', ['Act.', 'Name', 'WBS', 'Dur. (wd)', 'Baseline start', 'Baseline finish', 'Float', '% planned', '% actual', 'PV', 'EV', 'AC'],
+  tabela('#tabAtiv', ['Act.', 'Name', 'WBS', 'Dur. (wd)', 'Baseline start', 'Baseline finish', 'Float', '% planned', '% actual', 'VP', 'VA', 'CR'],
     c.at.map(a => tr([a.id_atividade, a.nome_atividade, a.codigo_eap, a.b.duracao_du, fD(a.b.inicio_cedo), fD(a.b.termino_cedo), a.b.folga_total_du, fP(a.pPlan), fP(a.pReal), fR(a.VP), fR(a.VA), fR(a.CR)], a.b.critica ? 'crit' : '')));
 
   const R = rup(d);
