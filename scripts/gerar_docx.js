@@ -6,6 +6,9 @@ const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthT
   ShadingType, PageBreak, Footer, PageNumber, HeadingLevel, LevelFormat } = require('docx');
 
 const spec = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+// rótulos fixos (português por padrão; o guia em inglês passa os seus em spec.rotulos)
+const L = Object.assign({ ufba: 'UNIVERSIDADE FEDERAL DA BAHIA', escola: 'ESCOLA POLITÉCNICA · ENGENHARIA DE PRODUÇÃO', curso: 'ENG037 · Planejamento e Controle da Produção · Trabalho Final 2026.2',
+  premissas: 'Premissas', fontes: 'Fonte dos dados', responsavel: 'Responsável', tabela: 'Tabela', figura: 'Figura', fonte: 'Fonte', fonteTab: 'elaborado pelo grupo a partir das tabelas do projeto.', fonteFig: 'elaborado pelo grupo.' }, spec.rotulos || {});
 const F = 'Times New Roman';
 const W = 9026; // largura útil A4 com margens de 2,5 cm (DXA)
 const run = (t, o = {}) => new TextRun({ text: t, font: F, size: o.size || 24, bold: o.bold, italics: o.italics });
@@ -23,13 +26,13 @@ const corpo = [];
 
 // ---------- folha de rosto ----------
 const r = spec.rosto;
-corpo.push(center('UNIVERSIDADE FEDERAL DA BAHIA', { bold: true, after: 0 }));
-corpo.push(center('ESCOLA POLITÉCNICA · ENGENHARIA DE PRODUÇÃO', { after: 0 }));
-corpo.push(center('ENG037 · Planejamento e Controle da Produção · Trabalho Final 2026.2', { after: 1200 }));
+corpo.push(center(L.ufba, { bold: true, after: 0 }));
+corpo.push(center(L.escola, { after: 0 }));
+corpo.push(center(L.curso, { after: 1200 }));
 corpo.push(center(r.grupo, { after: 1000 }));
 corpo.push(center(r.titulo.toUpperCase(), { bold: true, size: 28, after: 120 }));
 if (r.subtitulo) corpo.push(center(r.subtitulo, { after: 900 }));
-const blocos = [['Premissas', r.premissas], ['Fonte dos dados', r.fontes], ['Responsável', [r.responsavel]]];
+const blocos = [[L.premissas, r.premissas], [L.fontes, r.fontes], [L.responsavel, [r.responsavel]]];
 for (const [rot, itens] of blocos) {
   corpo.push(par(rot, { bold: true, first: 0, after: 60, size: 22, keepNext: true }));
   for (const it of itens) corpo.push(par(it, { first: 0, size: 22, line: 276, after: 60 }));
@@ -46,7 +49,7 @@ for (const b of spec.corpo) {
   else if (b.lista) b.lista.forEach((it, i) => corpo.push(par(`${b.numerada ? (i + 1) + '. ' : '– '}${it}`, { first: 0, indent: false })));
   else if (b.tabela) {
     const t = b.tabela; nTab++;
-    corpo.push(center(`Tabela ${nTab} – ${t.titulo}`, { bold: true, size: 22, after: 60, keepNext: true, line: 276 }));
+    corpo.push(center(`${L.tabela} ${nTab} – ${t.titulo}`, { bold: true, size: 22, after: 60, keepNext: true, line: 276 }));
     const n = t.cab.length;
     const larg = t.larg ? t.larg.map(x => Math.round(x / t.larg.reduce((s, y) => s + y, 0) * W)) : Array(n).fill(Math.floor(W / n));
     larg[n - 1] += W - larg.reduce((s, x) => s + x, 0);
@@ -59,15 +62,15 @@ for (const b of spec.corpo) {
     corpo.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: larg,
       rows: [new TableRow({ tableHeader: true, cantSplit: true, children: t.cab.map((c, j) => cel(c, j, true)) }),
         ...t.linhas.map(l => new TableRow({ cantSplit: true, children: l.map((c, j) => cel(c, j, false)) }))] }));
-    corpo.push(par(`Fonte: ${t.fonte_txt || 'elaborado pelo grupo a partir das tabelas do projeto.'}`, { size: 20, first: 0, after: 200, line: 240 }));
+    corpo.push(par(`${L.fonte}: ${t.fonte_txt || L.fonteTab}`, { size: 20, first: 0, after: 200, line: 240 }));
   } else if (b.figura) {
     const f = b.figura; nFig++;
     const img = fs.readFileSync(path.resolve(path.dirname(process.argv[2]), f.arquivo));
     const ratio = f.ratio || 0.62; const w = f.largura || 560;
     corpo.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60 },
       children: [new ImageRun({ type: 'png', data: img, transformation: { width: w, height: Math.round(w * ratio) } })] }));
-    corpo.push(center(`Figura ${nFig} – ${f.titulo}`, { bold: true, size: 22, after: 0, line: 276 }));
-    corpo.push(center(`Fonte: ${f.fonte || 'elaborado pelo grupo.'}`, { size: 20, after: 200, line: 240 }));
+    corpo.push(center(`${L.figura} ${nFig} – ${f.titulo}`, { bold: true, size: 22, after: 0, line: 276 }));
+    corpo.push(center(`${L.fonte}: ${f.fonte || L.fonteFig}`, { size: 20, after: 200, line: 240 }));
   } else if (b.quebra) corpo.push(new Paragraph({ children: [new PageBreak()] }));
 }
 if (spec.referencias) {
