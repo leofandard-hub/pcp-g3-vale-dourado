@@ -269,18 +269,26 @@ notas(s, 'LÉO', 70, 'We compared three scenarios. Carrying on as is costs nothi
 // 14 · plan
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decision' });
 s.addText('Plan for the next four weeks', { placeholder: 'title' });
-const plano = [['Week 47', 'Finish A10 and release the floor in the cold-room area; mobilise the A12 night shift', 'Jair Bispo'],
-  ['Week 47', 'Expedite F10: tanks, sorting line, doors and sensors; order 2 extra tanks', 'Procurement'],
-  ['Week 48', '6-week lookahead; remove the constraints on A24, A28–A31', 'PPC coordination'],
-  ['Week 48', 'Return idle aerial platforms; replace MUN-01', 'Equipment eng.'],
-  ['Week 49', 'Start A23 (panels) 10 working days after the floor; hire the night crew for A26', 'Hélio Prado'],
-  ['Weekly', 'Batch inspections on the floor; PPC, IDP and IDC at the Friday committee', 'Quality + PPC']];
-s.addTable([[{ text: 'When', options: H }, { text: 'Action', options: H }, { text: 'Owner', options: H }], ...plano.map(r => [cel(r[0], { bold: true }), cel(r[1], { align: 'left' }), cel(r[2])])],
-  { x: 0.45, y: 1.05, w: 9.1, colW: [1.3, 5.6, 2.2], rowH: 0.44, border: { type: 'solid', pt: 0.5, color: 'C9CED6' }, fontFace: THEME.bodyFontFace });
-s.addText('Review point: if by mid-December F10 confirms a delay of more than 10 working days on the tanks, switch to scenario 3 and renegotiate the contract date.',
-  { x: 0.45, y: 4.42, w: 9.1, h: 0.5, fontSize: 12, italic: true, color: C.accent3, margin: 0, isTextBox: true });
+// três prioridades, sem códigos de atividade, na ordem em que se fala
+const prio = [
+  ['1', 'Recover the critical path', 'Weeks 47–49', ['Finish the roof and start the night shift on the floor', 'Pour the cold-room area first, then the panels and the refrigeration piping'], 'Owners: Jair Bispo, Hélio Prado'],
+  ['2', 'Secure supplies and equipment', 'Weeks 47–48', ['Follow supplier F10 every week and order 2 extra tanks', 'Return idle platforms and replace the crane that keeps breaking down'], 'Owners: Procurement, Equipment eng.'],
+  ['3', 'Make the weekly plan reliable', 'Every week', ['Plan 6 weeks ahead: only tasks that are ready enter the plan', 'Inspect the floor during the work; check PPC, IDP and IDC every Friday'], 'Owners: PPC team, Quality']];
+prio.forEach(([n, tit, quando, itens, dono], i) => {
+  const x = 0.45 + i * 3.07, w = 2.9, y = 1.1;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 3.15, rectRadius: 0.08, fill: { color: HX.lt2 }, line: { color: 'D5DBD7', width: 0.75 }, objectName: 'priority ' + n });
+  s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: y + 0.2, w: 0.5, h: 0.5, fill: { color: HX.accent5 }, line: { color: HX.accent5 } });
+  s.addText(n, { x: x + 0.2, y: y + 0.2, w: 0.5, h: 0.5, fontSize: 18, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+  s.addText(quando, { x: x + 0.82, y: y + 0.22, w: w - 0.95, h: 0.46, fontSize: 11, color: HX.accent5, bold: true, valign: 'middle', margin: 0, isTextBox: true });
+  s.addText(tit, { x: x + 0.2, y: y + 0.82, w: w - 0.4, h: 0.62, fontFace: THEME.headFontFace, fontSize: 15, bold: true, color: HX.dk2, valign: 'top', margin: 0, isTextBox: true });
+  s.addText(itens.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < itens.length - 1 } })),
+    { x: x + 0.2, y: y + 1.48, w: w - 0.35, h: 1.25, fontSize: 12, color: HX.dk1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true });
+  s.addText(dono, { x: x + 0.2, y: y + 2.75, w: w - 0.35, h: 0.3, fontSize: 10.5, italic: true, color: '5F6B66', margin: 0, isTextBox: true });
+});
+s.addText('Review point in mid-December: if F10 is still more than 10 working days late on the tanks, we switch to scenario 3.',
+  { x: 0.45, y: 4.42, w: 9.1, h: 0.45, fontSize: 12.5, bold: true, color: C.accent3, margin: 0, isTextBox: true });
 fonte(s, 'group decision based on findings 1 to 7 and scenario 2.');
-notas(s, 'LÉO', 50, 'In practice, the plan for the next four weeks: finish the roof and release the floor in the cold-room area, expedite F10, run the six-week lookahead and return the idle equipment. Each action has an owner. And a review point: if F10 confirms a delay on the tanks, we change scenario.', 'Night crew hiring: D7. Weekly control of PPC, IDP and IDC at the Friday committee: D11.');
+notas(s, 'LÉO', 35, 'Our plan for the next four weeks has three priorities. First, we recover the critical path: we finish the roof and start the night shift on the floor. Second, we secure the supplies and the equipment: we follow F10 every week and we order the extra tanks. Third, we make the weekly plan reliable again, and we check the results every Friday. And if F10 is still late in mid-December, we switch to scenario 3.', 'Detail by week: W47 finish the roof (A10), release the floor in the cold-room area, start the A12 night shift (Jair Bispo); expedite F10 (tanks, sorting line, doors, sensors) and order 2 tanks (Procurement). W48 6-week lookahead, remove constraints on A24, A28–A31 (PPC coordination); return idle aerial platforms, replace crane MUN-01 (Equipment eng.). W49 start cold-room panels A23 10 working days after the floor, hire the A26 night crew (Hélio Prado). Weekly: batch inspections on the floor, PPC/IDP/IDC at the Friday committee (Quality + PPC). Night crew: D7; weekly control: D11.');
 
 // 15 · closing
 s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Decision' });
