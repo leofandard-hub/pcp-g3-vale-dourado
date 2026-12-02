@@ -124,8 +124,8 @@
       sobe('critico', `${a.id} critical ${f1(a.real_pct)}% × ${f1(a.previsto_pct)}% planned`);
     }
     // índices de prazo e custo
-    [['SPI', 'IDP', S.evm.IDP], ['CPI', 'IDC', S.evm.IDC]].forEach(([k, pt, v]) => {
-      if (new RegExp('\\b(' + k + '|' + pt + ')\\b').test(txt) || (k === 'SPI' && /late|delay|behind/i.test(pergunta))) sobe(v < 0.9 ? 'critico' : v < 1 ? 'atencao' : 'ok', `${k} ${f1(v)}`);
+    [['IDP', 'SPI', S.evm.IDP], ['IDC', 'CPI', S.evm.IDC]].forEach(([k, pt, v]) => {
+      if (new RegExp('\\b(' + k + '|' + pt + ')\\b').test(txt) || (k === 'IDP' && /late|delay|behind/i.test(pergunta))) sobe(v < 0.9 ? 'critico' : v < 1 ? 'atencao' : 'ok', `${k} ${f1(v)}`);
     });
     if (/progress/i.test(txt) && S.evm.avanco_previsto_pct - S.evm.avanco_real_pct > 5)
       sobe('critico', `progress ${f1(S.evm.avanco_real_pct)}% × ${f1(S.evm.avanco_previsto_pct)}%`);
@@ -224,7 +224,7 @@
     if (/why|late|delay|behind/.test(t) && S.resumo_atraso) return {
       titulo: 'Critical path stuck at the floor slab, plus PPC causes', fonte: 'sistema.resumo_atraso, sistema.evm',
       numeros: S.resumo_atraso.criticas_mais_atrasadas.map(a => ({ rotulo: `${a.id} ${a.nome}`, valor: br(a.real_pct, 1) + '%', detalhe: 'planned ' + br(a.previsto_pct, 1) + '%', real_pct: a.real_pct, previsto_pct: a.previsto_pct })),
-      pontos: [...S.resumo_atraso.principais_causas_ppc.map(c => `Cause ${c.causa}: ${c.ocorrencias} occurrences in PPC.`).slice(0, 2), `SPI ${br(S.evm.IDP, 2)}.`], acao: rec };
+      pontos: [...S.resumo_atraso.principais_causas_ppc.map(c => `Cause ${c.causa}: ${c.ocorrencias} occurrences in PPC.`).slice(0, 2), `IDP ${br(S.evm.IDP, 2)}.`], acao: rec };
     return null;
   }
 

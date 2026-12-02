@@ -101,8 +101,8 @@ notas(s, 'LÉO', 60, 'We start with the decision. If nothing changes, we deliver
 pres.addSection({ title: 'Diagnosis' });
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
 s.addText('The project has done 39% where it should have done 67%; cost is still close to budget', { placeholder: 'title' });
-const k = [[br(E.VA / E.O * 100, 1) + '%', 'actual physical progress\n(planned ' + br(E.VP / E.O * 100, 1) + '%)', C.text2], [br(E.IDP, 2), 'SPI = EV ÷ PV\nschedule', C.accent3],
-  [br(E.IDC, 2), 'CPI = EV ÷ AC\ncost', C.accent1], [br(E.EAC / 1e6, 1) + ' M', 'estimate at completion, R$\n(budget ' + br(E.O / 1e6, 1) + ' M)', C.accent3], [br(J.ppc.media_ult8 * 100, 0) + '%', 'average PPC of the\nlast 8 weeks (target 80%)', C.accent3]];
+const k = [[br(E.VA / E.O * 100, 1) + '%', 'actual physical progress\n(planned ' + br(E.VP / E.O * 100, 1) + '%)', C.text2], [br(E.IDP, 2), 'IDP = VA ÷ VP\nschedule', C.accent3],
+  [br(E.IDC, 2), 'IDC = VA ÷ CR\ncost', C.accent1], [br(E.EAC / 1e6, 1) + ' M', 'estimate at completion, R$\n(budget ' + br(E.O / 1e6, 1) + ' M)', C.accent3], [br(J.ppc.media_ult8 * 100, 0) + '%', 'average PPC of the\nlast 8 weeks (target 80%)', C.accent3]];
 k.forEach(([n, l, c], i) => stat(s, 0.45 + i * 1.84, 1.1, 1.75, n, l, c));
 s.addChart(pres.charts.BAR, [
   { name: '% planned', labels: FASES, values: J.fase.map(f => +(f.VP / f.O * 100).toFixed(1)) },
@@ -110,7 +110,7 @@ s.addChart(pres.charts.BAR, [
   { x: 0.45, y: 2.4, w: 9.1, h: 2.55, barDir: 'col', barGrouping: 'clustered', chartColors: [HX.accent4, HX.accent5], showLegend: true, legendPos: 't', showValue: true, dataLabelPosition: 'outEnd',
     dataLabelFormatCode: '0', valAxisMaxVal: 110, valAxisHidden: true, ...chartBase });
 fonte(s, 'system › Dashboard (Progress by phase, Weekly PPC) · earned value at 13/11 (Annex D): tables 12, 16, 20 + field reports; PPC: table 21 + B10.');
-notas(s, 'LÉO', 45, 'On 13/11 the project has done 39% where it should have done 67%: the SPI is 0.59. Cost is still close to budget, CPI 0.95. PPC over the last weeks is well below the 80% target. By phase, the delay comes from the structure and the building services.', 'SPI = EV ÷ PV; CPI = EV ÷ AC; PV linear over working days; EV = progress × budgeted cost; AC excludes INDIRECT (Annex D). The 6 dossier control numbers match in the system.');
+notas(s, 'LÉO', 45, 'On 13/11 the project has done 39% where it should have done 67%: the IDP is 0.59. Cost is still close to budget, IDC 0.95. PPC over the last weeks is well below the 80% target. By phase, the delay comes from the structure and the building services.', 'Acronyms kept in Portuguese: VP = planned value, VA = earned value, CR = actual cost, IDP = schedule performance index (VA ÷ VP), IDC = cost performance index (VA ÷ CR). VP linear over working days; VA = progress × budgeted cost; CR excludes INDIRECT (Annex D). The 6 dossier control numbers match in the system.');
 
 // 4 · schedule: 3D model actual × planned
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
@@ -130,20 +130,20 @@ fonte(s, 'system 3D model (3D model tab, Show planned button); baseline D2; fore
 
 // 5 · cost
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Diagnosis' });
-s.addText('A CPI of 0.95 hides equipment and labour well over budget, and R$ 14 M still to be spent', { placeholder: 'title' });
+s.addText('A IDC of 0.95 hides equipment and labour well over budget, and R$ 14 M still to be spent', { placeholder: 'title' });
 const cs = J.curvaS, mes = x => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x[0].slice(5) - 1];
-s.addChart(pres.charts.LINE, [{ name: 'PV (planned)', labels: cs.map(mes), values: cs.map(x => x[1]) },
-  { name: 'EV (earned)', labels: cs.map(mes), values: cs.map(x => x[2]) }, { name: 'AC (actual)', labels: cs.map(mes), values: cs.map(x => x[3]) }],
+s.addChart(pres.charts.LINE, [{ name: 'VP (planned)', labels: cs.map(mes), values: cs.map(x => x[1]) },
+  { name: 'VA (earned)', labels: cs.map(mes), values: cs.map(x => x[2]) }, { name: 'CR (actual)', labels: cs.map(mes), values: cs.map(x => x[3]) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, chartColors: [HX.accent4, HX.accent5, HX.accent3], lineSize: 3, lineDataSymbol: 'none', showLegend: true, legendPos: 'b',
     valAxisTitle: 'R$ M', showValAxisTitle: true, valAxisTitleFontSize: 11, catAxisTitle: 'Feb 2026 → Mar 2027', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const N = J.nat;
 destaque(s, mi(E.EAC), `estimate at completion: +${mi(E.EAC - E.O)} (+${br((E.EAC / E.O - 1) * 100, 1)}%) over budget`);
-linhas3(s, [['Where it overruns', `Equipment CPI ${br(N.EQUIPAMENTO.IDC, 2)} (+${mil(N.EQUIPAMENTO.desvio)}) · labour ${br(N.MAO_DE_OBRA.IDC, 2)} (+${mil(N.MAO_DE_OBRA.desvio)})`],
-  ['What the total hides', 'R$ 14 M of building services and equipment not yet costed: the CPI only measures work done.'],
-  ['By phase', 'Site setup and infrastructure at CPI 0.86 (+R$ 179k); structure 0.95.']]);
-notas(s, 'LÉO', 45, 'On total cost we are almost on budget, CPI 0.95. But broken down by cost type, equipment and labour are well over, and most of the budget, the building services and the process equipment, has not started to be spent yet. We forecast R$ 29.6 million at completion.',
-  `CPI by cost type: material ${br(N.MATERIAL.IDC, 2)}, subcontract ${br(N.SUBCONTRATO.IDC, 2)}. AC excludes INDIRECT; MISCELLANEOUS reallocated (Annex D). EAC = BAC ÷ CPI.`);
-fonte(s, 'system › Dashboard (S-curve) and Analysis R5 · table 20 (excl. INDIRECT, MISC. reallocated) + B9; EV: table 12 × progress.');
+linhas3(s, [['Where it overruns', `Equipment IDC ${br(N.EQUIPAMENTO.IDC, 2)} (+${mil(N.EQUIPAMENTO.desvio)}) · labour ${br(N.MAO_DE_OBRA.IDC, 2)} (+${mil(N.MAO_DE_OBRA.desvio)})`],
+  ['What the total hides', 'R$ 14 M of building services and equipment not yet costed: the IDC only measures work done.'],
+  ['By phase', 'Site setup and infrastructure at IDC 0.86 (+R$ 179k); structure 0.95.']]);
+notas(s, 'LÉO', 45, 'On total cost we are almost on budget, IDC 0.95. But broken down by cost type, equipment and labour are well over, and most of the budget, the building services and the process equipment, has not started to be spent yet. We forecast R$ 29.6 million at completion.',
+  `IDC by cost type: material ${br(N.MATERIAL.IDC, 2)}, subcontract ${br(N.SUBCONTRATO.IDC, 2)}. CR excludes INDIRECT; MISCELLANEOUS reallocated (Annex D). EAC = BAC ÷ IDC.`);
+fonte(s, 'system › Dashboard (S-curve) and Analysis R5 · table 20 (excl. INDIRECT, MISC. reallocated) + B9; VA: table 12 × progress.');
 
 // 6–12 · findings
 pres.addSection({ title: 'Findings' });
@@ -182,7 +182,7 @@ s.addChart(pres.charts.BAR, [{ name: 'Rental for idle hours (R$ k)', labels: eq.
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent1], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.0', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
 destaque(s, mil(J.equip_ocioso_total), 'of daily rates paid for idle equipment', HX.accent1);
 linhas3(s, [['Cause', 'Equipment brought in before the work front was ready and kept with no work.'],
-  ['Impact', `Equipment CPI ${br(N.EQUIPAMENTO.IDC, 2)}: +${mil(N.EQUIPAMENTO.desvio)} over budget.`],
+  ['Impact', `Equipment IDC ${br(N.EQUIPAMENTO.IDC, 2)}: +${mil(N.EQUIPAMENTO.desvio)} over budget.`],
   ['Action · owner', 'Mobilise only with a front ready; return idle aerial platforms; replace MUN-01. Equipment eng.']]);
 notas(s, 'RAPHAEL', 45, 'Equipment stands idle much of the time, but the rate is paid per day. The clearest case: the aerial work platforms waiting for the roof panels to arrive. That is money going out with nothing produced.',
   'Average utilisation 50% to 70%. MUN-01: 8 failures and 18 days not operating. PTA-01 and PTA-02 (aerial work platforms): 19 days not operating, 4 of them in the field week waiting for roof panels. Idle cost = idle hours ÷ 8 × daily rate (tables 17 and 06). See D5.');
@@ -272,13 +272,13 @@ const plano = [['Week 47', 'Finish A10 and release the floor in the cold-room ar
   ['Week 48', '6-week lookahead; remove the constraints on A24, A28–A31', 'PPC coordination'],
   ['Week 48', 'Return idle aerial platforms; replace MUN-01', 'Equipment eng.'],
   ['Week 49', 'Start A23 (panels) 10 working days after the floor; hire the night crew for A26', 'Hélio Prado'],
-  ['Weekly', 'Batch inspections on the floor; PPC, SPI and CPI at the Friday committee', 'Quality + PPC']];
+  ['Weekly', 'Batch inspections on the floor; PPC, IDP and IDC at the Friday committee', 'Quality + PPC']];
 s.addTable([[{ text: 'When', options: H }, { text: 'Action', options: H }, { text: 'Owner', options: H }], ...plano.map(r => [cel(r[0], { bold: true }), cel(r[1], { align: 'left' }), cel(r[2])])],
   { x: 0.45, y: 1.05, w: 9.1, colW: [1.3, 5.6, 2.2], rowH: 0.44, border: { type: 'solid', pt: 0.5, color: 'C9CED6' }, fontFace: THEME.bodyFontFace });
 s.addText('Review point: if by mid-December F10 confirms a delay of more than 10 working days on the tanks, switch to scenario 3 and renegotiate the contract date.',
   { x: 0.45, y: 4.42, w: 9.1, h: 0.5, fontSize: 12, italic: true, color: C.accent3, margin: 0, isTextBox: true });
 fonte(s, 'group decision based on findings 1 to 7 and scenario 2.');
-notas(s, 'RAPHAEL', 50, 'In practice, the plan for the next four weeks: finish the roof and release the floor in the cold-room area, expedite F10, run the six-week lookahead and return the idle equipment. Each action has an owner. And a review point: if F10 confirms a delay on the tanks, we change scenario.', 'Night crew hiring: D7. Weekly control of PPC, SPI and CPI at the Friday committee: D11.');
+notas(s, 'RAPHAEL', 50, 'In practice, the plan for the next four weeks: finish the roof and release the floor in the cold-room area, expedite F10, run the six-week lookahead and return the idle equipment. Each action has an owner. And a review point: if F10 confirms a delay on the tanks, we change scenario.', 'Night crew hiring: D7. Weekly control of PPC, IDP and IDC at the Friday committee: D11.');
 
 // 15 · closing
 s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Decision' });
