@@ -2,7 +2,7 @@
 
 Registro dos pedidos mais importantes feitos à IA (Claude), do que ela errou e de como o grupo corrigiu.
 Os pedidos estão **resumidos e reformulados** a partir das conversas reais; os erros e as correções são os que de fato aconteceram.
-Entradas de Raphael: ver seção no final.
+Entradas de Raphael (14 e 15): ver seção no final.
 
 ---
 
@@ -83,6 +83,60 @@ Entradas de Raphael: ver seção no final.
 **O que a IA errou:** (1) as respostas levavam de 30 s a 2 min, porque o modelo "raciocinava" longamente antes de responder; (2) uma pergunta falhou quando o servidor do Gemini estava sobrecarregado (erro 503); (3) ao listar as atividades críticas atrasadas, esqueceu a A12 (piso, 0% realizado contra 97,5% previsto), porque usou só a lista de atrasos do relatório, que contém apenas atividades já iniciadas.
 **Como corrigimos:** raciocínio interno reduzido, limite de 25 s por chamada e modelo mais leve primeiro (resposta em cerca de 2 s); nova tentativa automática com modelos reserva quando há sobrecarga; regra no prompt para comparar previsto × realizado de todas as atividades. Conferimos as respostas com os números do relatório (cenários, multa, atrasos), e uma pergunta fora do escopo recebeu "Esse dado não está no sistema". Chave guardada só na variável `GEMINI_API_KEY` da Vercel. Feito numa branch e integrado por pull request (#1).
 **Commits:** 502fc6e, 7fb0ccc (merge do PR #1), 9d44399, 31eb32c, 062add2
+
+### 16 · 26/11 · Léo · Copiloto: verificador, ata semanal e perguntas de seguimento
+**Pedido:** "Melhore o copiloto: confira cada número da resposta contra os dados, crie um botão que redija a ata da semana do comitê, permita perguntas de seguimento e coloque um link para a tela onde conferir o dado."
+**O que a IA errou:** misturava números do sistema (data selecionada) com os do relatório (13/11) na mesma resposta, escrevia datas no formato aaaa-mm-dd que o verificador não reconhecia, e a primeira ata listava como "críticas atrasadas" atividades que estavam em dia.
+**Como corrigimos:** regras no prompt (dados do sistema têm prioridade, datas dd/mm/aaaa, ata usa só o EVM do sistema e só críticas com previsto > realizado); verificador passou a conferir também datas aaaa-mm-dd; memória das últimas 4 trocas e botão "Nova conversa".
+**Commits:** 259bf4f, 455045b, c2d8001, d8bdcb9
+
+### 17 · 26/11–28/11 · Léo · Copiloto: respostas em cartão visual
+**Pedido:** "As respostas são texto corrido e difíceis de ler: quero entender o problema em poucos segundos, com cores, números grandes e uma ação."
+**O que a IA errou:** (1) a IA marcava praticamente todos os cartões em vermelho, mesmo em perguntas neutras; (2) num teste escreveu IDC 0,96 quando o sistema dava 0,95; (3) o modelo leve às vezes devolvia JSON inválido; (4) a causa "equipamento" do PPC disparava a regra de equipamentos ociosos; (5) a pergunta "por que a obra está atrasada?" esquecia o piso A12.
+**Como corrigimos:** a cor deixou de vir da IA: é calculada pelo site com regras fixas e o motivo aparece no cartão, com legenda; esquema JSON obrigatório e nova tentativa se vier inválido; regras de recursos só quando a fonte é a própria tabela; resumo de atraso pronto (críticas mais atrasadas + causas do PPC) enviado à IA. Conferimos as seis perguntas sugeridas.
+**Commits:** e83fd5d, 026c13f, 93458aa, 47ebbf0, 01fdeff, 5fb46d9
+
+### 18 · 30/11 · Léo · Sistema e modelo 3D prontos para projetar
+**Pedido:** "O site e o modelo 3D precisam ficar claros e profissionais num projetor: o que dá para melhorar?"
+**O que a IA errou:** nas telas curtas o conteúdo ficava centralizado com um grande espaço vazio no topo; no 3D as cores ficaram apagadas e havia faces piscando (sobreposição), e a junção dos volumes mostrava um vinco.
+**Como corrigimos:** conteúdo colado no topo (margem fixa), faixa de decisão e término previsto no dashboard, menu lateral, textos maiores; no 3D, cores claras e distintas, alturas ×3 com botão "escala real", volume final translúcido, nível previsto em azul, modo apresentação e painel da zona com barras.
+**Commits:** d3a5d33, a71244f, 49395aa, c503ef4, cab19a2
+
+### 19 · 30/11 · Léo · Relatório gerencial mais leve e notas do apresentador
+**Pedido:** "Deixe a apresentação muito clara e impactante: menos texto, um número de destaque por slide e notas dizendo quem fala, quanto tempo e o que dizer."
+**O que a IA errou:** as duas imagens do 3D no slide 4 invadiam o rodapé, e a imagem do previsto tinha uma borda verde que não fazia parte do modelo.
+**Como corrigimos:** imagens reduzidas e recortadas, conferência visual de todos os slides no PDF e validação do arquivo antes de cada envio.
+**Commits:** 3e2d8e1
+
+### 20 · 30/11 · Léo · Vídeo de abertura (spot da manga)
+**Pedido:** "Para o primeiro slide, quero uma animação realista tipo propaganda: uma única manga que gira, com gotas escorrendo, e depois é cortada, num fundo em que ela se destaque, em 5 segundos."
+**O que a IA errou:** a primeira versão (várias mangas em loop) não ficou realista; depois, o plano de corte estava em coordenadas locais e cortava a fruta no lugar errado, as metades abriam para o lado errado, a face do corte era plana e o caroço e a polpa não pareciam reais.
+**Como corrigimos:** plano de corte recalculado a cada quadro, metades abrindo no sentido certo, face do corte em malha com polpa abaulada, fibras discretas, caroço fibroso em 3D e encaixe côncavo na outra metade; quadros conferidos um a um antes do vídeo final, que começa sozinho no PowerPoint.
+**Commits:** 2227c97, 205360a, fc70112
+
+### 21 · 01/12 · Léo · Conferência do relatório com o enunciado
+**Pedido:** "Verifique se a apresentação atende a todas as exigências do enunciado."
+**O que a IA errou:** a própria conferência mostrou falhas da versão anterior: os achados 5 e 7 tinham impacto em m² e em caixas por dia, quando o enunciado pede reais ou dias úteis; as fontes não citavam a tela do sistema; o título do slide 2 tinha um valor (R$ 1,55 mi) difícil de conferir. Depois, a IA reescreveu a capa sem que o grupo pedisse essa mudança.
+**Como corrigimos:** impactos convertidos (≈ 1 du no caminho crítico; ≈ R$ 7,4 mil por du de pico), tela do sistema em cada fonte, título com números da tabela de cenários; a nova capa foi revertida a pedido do grupo.
+**Commits:** dc850f1, 9d90e92, 9d1f171
+
+### 22 · 01/12 · Léo · Sistema e relatório em inglês
+**Pedido:** "Refaça todo o sistema e a apresentação em inglês."
+**O que a IA errou:** o verificador do copiloto só lia números no formato brasileiro (1.234,5) e rejeitaria as respostas em inglês; no 3D, duas zonas ficaram com o mesmo nome ("Site"); a primeira versão espalhou imagens de manga pela tela e carregou demais o visual.
+**Como corrigimos:** verificador adaptado ao formato inglês (1,234.5 · 567.3k · 29.63 M); nomes das zonas corrigidos; nomes dos dados traduzidos na exibição (data/en.json) sem mudar códigos nem cálculos, de modo que os números de controle continuam iguais; imagens trocadas por uma estampa discreta no cabeçalho. Por decisão do grupo, as siglas dos indicadores voltaram ao português (IDP, IDC, VP, VA, CR).
+**Commits:** 28871a3, d332e26, bb93ec4, e42bc81, 9a28c98
+
+### 23 · 01/12 · Léo · Ficha do grupo
+**Pedido:** "Prepare a ficha do grupo em PDF para a entrega."
+**O que a IA errou:** a primeira versão atribuía a Raphaël o modelo 3D, as telas de lançamento, o Supabase e os documentos D5–D7 e D9–D11, o que não batia com o histórico do repositório nem com este diário.
+**Como corrigimos:** comparação da ficha com os commits e as entradas do diário; papéis reescritos com o grupo (Raphaël: preparação da apresentação, conferência dos números, semana de campo 12–13/11) e divisão da apresentação atualizada.
+**Commits:** e538d47, 5d8a7c0, d7edb69, ebaacde
+
+### 24 · 01/12–02/12 · Léo · Ajustes finais da apresentação
+**Pedido:** "O gráfico de PPC do relatório não é o mesmo do sistema? Os códigos como A10, A12 e F10 não são fáceis de entender: deixe o slide 14 mais geral."
+**O que a IA errou:** a uma simples pergunta sobre o gráfico de PPC, a IA já alterou o slide sem que o grupo pedisse; no slide 14, o roteiro proposto não correspondia à tabela do slide.
+**Como corrigimos:** gráfico de PPC igual ao do Dashboard (mantido após discussão); slide 14 refeito em três prioridades, sem códigos, com o detalhe por semana nas notas; fornecedor F10 chamado pelo nome (Vale do Aço) nos slides; códigos R1–R12 discretos no sistema.
+**Commits:** 096b7aa, 5e87f8f, 99c6d78, bc6705a (PR #18)
 
 ---
 
