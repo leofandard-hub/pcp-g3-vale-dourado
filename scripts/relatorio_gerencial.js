@@ -79,7 +79,7 @@ s.addText('PPC Committee', { x: 0.55, y: 0.55, w: 4.6, h: 0.4, fontSize: 16, col
 s.addText('The mango packing house will finish on 07/05/2027 if nothing changes. We recommend recovering the schedule.', { x: 0.55, y: 1.05, w: 4.3, h: 2.3, fontFace: THEME.headFontFace, fontSize: 22, bold: true, color: C.background1, margin: 0, valign: 'top', isTextBox: true });
 s.addText('Vale Dourado Frutas · Juazeiro (BA) · status date 13/11/2026', { x: 0.55, y: 3.5, w: 4.4, h: 0.5, fontSize: 13, color: 'CFE0D6', margin: 0, isTextBox: true });
 s.addText('ENG037 · Production Planning and Control · UFBA · Group 3: Léo Fandard and Raphaël Lafite · Prof. Lucas Magalhães', { x: 0.55, y: 4.6, w: 4.6, h: 0.55, fontSize: 11, color: 'CFE0D6', margin: 0, valign: 'top', isTextBox: true });
-notas(s, 'RAPHAEL', 20, 'Good evening. We are the PPC committee for the Vale Dourado packing house project in Juazeiro. The conclusion is already here: if nothing changes, the project finishes on 07/05/2027, and we recommend recovering the schedule.', 'Status date 13/11/2026; figures from the published system and the repository scripts.');
+notas(s, 'LÉO', 20, 'Good evening. We are the PPC committee for the Vale Dourado packing house project in Juazeiro. The conclusion is already here: if nothing changes, the project finishes on 07/05/2027, and we recommend recovering the schedule.', 'Status date 13/11/2026; figures from the published system and the repository scripts.');
 
 // 2 · conclusion
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusion' });
@@ -95,7 +95,7 @@ s.addText([
   { text: 'Approve R$ 1.23 M for 2 hot-water tanks and 1 palletiser: without them the plant cannot meet peak demand.', options: { bullet: true } }],
   { x: 0.45, y: 2.45, w: 9.1, h: 2.4, fontSize: 14, color: C.text1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true });
 fonte(s, 'scripts analise.py and cenarios_custos.py (tables 01, 03, 04, 07, 11, 15–21 + field reports 09–13/11).');
-notas(s, 'RAPHAEL', 60, 'We start with the decision. If nothing changes, we deliver 31 working days late. With scenario 2, a night shift on the floor and the refrigeration piping, we finish within the contract for R$ 266 thousand, against more than R$ 1.5 million in penalty and lost operating gain. And we ask for R$ 1.23 million so the plant can meet peak demand.', 'Scenario 2: finish 19/03/2027 (working day 269), 2 working days before the contract. Penalty avoided R$ 567.3k + operating gain. Cost assumptions in D12.');
+notas(s, 'LÉO', 60, 'We start with the decision. If nothing changes, we deliver 31 working days late. With scenario 2, a night shift on the floor and the refrigeration piping, we finish within the contract for R$ 266 thousand, against more than R$ 1.5 million in penalty and lost operating gain. And we ask for R$ 1.23 million so the plant can meet peak demand.', 'Scenario 2: finish 19/03/2027 (working day 269), 2 working days before the contract. Penalty avoided R$ 567.3k + operating gain. Cost assumptions in D12.');
 
 // 3 · diagnosis
 pres.addSection({ title: 'Diagnosis' });
