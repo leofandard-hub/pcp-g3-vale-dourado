@@ -201,12 +201,14 @@ notas(s, 'RAPHAEL', 45, 'F10 supplies the process equipment, more than 10 millio
   'F10 (R$ 10.3 M in orders). The A10 roof panels (F05) arrived 16 days after they were needed. Delay = delivery × promised date in working days (tables 18 and 11); lead time: table 08. See D6.');
 fonte(s, 'system › Analysis R9 (Delay by supplier) · table 18 (promised × delivered, working days from table 11), table 08 (lead time); B7.');
 
-const pp = J.ppc_sem.slice(-14);
+const pp = J.ppc_sem.slice(-17);   // mesmas semanas e cores do gráfico "Weekly PPC" do sistema
+const lbl = pp.map(x => x[0].slice(6)), pct = pp.map(x => +(x[1] * 100).toFixed(0));
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
 s.addText(`Finding 5 · The weekly plan is no longer reliable: PPC fell from ${br(J.ppc.media_prim8 * 100, 0)}% to ${br(J.ppc.media_ult8 * 100, 0)}%`, { placeholder: 'title' });
-s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC', labels: pp.map(x => x[0].slice(6)), values: pp.map(x => +(x[1] * 100).toFixed(0)) }], options: { chartColors: [HX.accent2], barGapWidthPct: 60 } },
-  { type: pres.charts.LINE, data: [{ name: 'Target 80%', labels: pp.map(x => x[0].slice(6)), values: pp.map(() => 80) }], options: { chartColors: [HX.accent1], lineSize: 3, lineDataSymbol: 'none' } }],
-  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, catAxisTitle: 'Week (2026)', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
+s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC ≥ 80%', labels: lbl, values: pct.map(v => v >= 80 ? v : 0) }, { name: 'PPC < 80%', labels: lbl, values: pct.map(v => v < 80 ? v : 0) }],
+    options: { barGrouping: 'stacked', chartColors: ['2E9E5B', '1F4D3A'], barGapWidthPct: 45 } },
+  { type: pres.charts.LINE, data: [{ name: 'Target 80%', labels: lbl, values: pct.map(() => 80) }], options: { chartColors: ['D4880F'], lineSize: 2.5, lineDataSymbol: 'none' } }],
+  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, catAxisTitle: 'Week (2026) · same chart as the system Dashboard', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const cz = J.ppc.causas;
 destaque(s, `${br(J.ppc.media_prim8 * 100, 0)}% → ${br(J.ppc.media_ult8 * 100, 0)}%`, 'average PPC: first 8 × last 8 weeks (target 80%)');
 linhas3(s, [['Cause', `Work packages planned with open constraints (${J.restr_abertas} open constraints).`],
