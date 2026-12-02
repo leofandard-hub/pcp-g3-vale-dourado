@@ -149,3 +149,6 @@ nav .ic{margin-right:6px}
 
 /* cabeçalho verde com estampa de mangas em transparência (renders do spot de abertura) */
 header{background:#1f4d3a url(img/imprime_manga.png) repeat;background-size:336px 115px;background-position:0 -18px}
+
+/* código do requisito do enunciado (R1–R12): discreto, depois do título */
+.req{font-size:10px;font-weight:400;color:#aab0ba;margin-left:6px;letter-spacing:.3px;vertical-align:middle}

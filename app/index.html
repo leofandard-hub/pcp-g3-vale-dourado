@@ -51,18 +51,18 @@
 
   <!-- ANALYSIS -->
   <section id="analises" class="tab">
-    <div class="card"><h3>R4 · R5 · Earned value by phase</h3><div class="scroll"><table class="data" id="tabFases"></table></div></div>
-    <div class="card"><h3>R4 · Progress by activity</h3><div class="scroll"><table class="data" id="tabAtiv"></table></div></div>
+    <div class="card"><h3>Earned value by phase <span class="req">R4·R5</span></h3><div class="scroll"><table class="data" id="tabFases"></table></div></div>
+    <div class="card"><h3>Progress by activity <span class="req">R4</span></h3><div class="scroll"><table class="data" id="tabAtiv"></table></div></div>
     <div class="grid2">
-      <div class="card"><h3>R7 · Actual × budgeted unit productivity (RUP) by activity</h3><div class="scroll"><table class="data" id="tabRup"></table></div></div>
-      <div class="card"><h3>R7 · RUP by foreman</h3><div class="scroll"><table class="data" id="tabRupEnc"></table></div>
-        <h3 style="margin-top:16px">R8 · Absenteeism</h3><div id="absent"></div></div>
+      <div class="card"><h3>Actual × budgeted unit productivity (RUP) by activity <span class="req">R7</span></h3><div class="scroll"><table class="data" id="tabRup"></table></div></div>
+      <div class="card"><h3>RUP by foreman <span class="req">R7</span></h3><div class="scroll"><table class="data" id="tabRupEnc"></table></div>
+        <h3 style="margin-top:16px">Absenteeism <span class="req">R8</span></h3><div id="absent"></div></div>
     </div>
     <div class="grid2">
-      <div class="card"><h3>R9 · Open / late purchase orders</h3><div class="scroll"><table class="data" id="tabPedidos"></table></div></div>
-      <div class="card"><h3>R9 · Delay by supplier</h3><div class="scroll"><table class="data" id="tabForn"></table></div></div>
+      <div class="card"><h3>Open / late purchase orders <span class="req">R9</span></h3><div class="scroll"><table class="data" id="tabPedidos"></table></div></div>
+      <div class="card"><h3>Delay by supplier <span class="req">R9</span></h3><div class="scroll"><table class="data" id="tabForn"></table></div></div>
     </div>
-    <div class="card"><h3>R10 · Construction equipment by type</h3><div class="scroll"><table class="data" id="tabEquip"></table></div></div>
+    <div class="card"><h3>Construction equipment by type <span class="req">R10</span></h3><div class="scroll"><table class="data" id="tabEquip"></table></div></div>
   </section>
 
   <!-- R3 · DATA ENTRY -->
@@ -137,11 +137,11 @@
   <!-- SETTINGS -->
   <section id="config" class="tab">
     <div class="card">
-      <h3>R1 · Dossier control numbers</h3>
+      <h3>Dossier control numbers <span class="req">R1</span></h3>
       <table class="data" id="tabControle"></table>
     </div>
     <div class="card">
-      <h3>R2 · Cloud database (Supabase)</h3>
+      <h3>Cloud database (Supabase) <span class="req">R2</span></h3>
       <p>The keys are not stored in the repository: each team member pastes them here once (saved in this browser only).</p>
       <div class="mapform">
         <label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label>
