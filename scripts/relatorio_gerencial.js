@@ -86,12 +86,12 @@ s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Conclusion' });
 s.addText('Recovering the schedule costs R$ 266k and cuts the impact from R$ 1.81 M to R$ 260k', { placeholder: 'title' });
 stat(s, 0.45, 1.15, 2.9, dt(c1.fim), `finish if nothing changes: ${c1.atraso_contrato_du} working days after the contract (23/03/2027)`, C.accent3);
 stat(s, 3.55, 1.15, 2.9, dt(c2.fim), 'finish with scenario 2, 2 working days before the contract', C.accent5);
-stat(s, 6.65, 1.15, 2.9, mil(c2.custo_adicional), 'extra cost of scenario 2 (night shift, support, F10)', C.text2);
+stat(s, 6.65, 1.15, 2.9, mil(c2.custo_adicional), 'extra cost of scenario 2 (night shift, support, supplier follow-up)', C.text2);
 s.addText([
   { text: 'What we ask the board', options: { bold: true, color: C.text2, breakLine: true } },
   { text: 'Night shift on the industrial floor (A12) and the refrigeration piping (A26), the two critical-path bottlenecks.', options: { bullet: true, breakLine: true } },
   { text: 'Pour the cold-room area first so the panel installation (A23) can start earlier.', options: { bullet: true, breakLine: true } },
-  { text: 'Weekly expediting of supplier F10 (tanks, sorting line, doors, sensors).', options: { bullet: true, breakLine: true } },
+  { text: 'Weekly follow-up of Vale do Aço, the process-equipment supplier (tanks, sorting line, doors, sensors).', options: { bullet: true, breakLine: true } },
   { text: 'Approve R$ 1.23 M for 2 hot-water tanks and 1 palletiser: without them the plant cannot meet peak demand.', options: { bullet: true } }],
   { x: 0.45, y: 2.45, w: 9.1, h: 2.4, fontSize: 14, color: C.text1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true });
 fonte(s, 'scripts analise.py and cenarios_custos.py (tables 01, 03, 04, 07, 11, 15–21 + field reports 09–13/11).');
@@ -188,25 +188,28 @@ notas(s, 'RAPHAEL', 45, 'Equipment stands idle much of the time, but the rate is
   'Average utilisation 50% to 70%. MUN-01: 8 failures and 18 days not operating. PTA-01 and PTA-02 (aerial work platforms): 19 days not operating, 4 of them in the field week waiting for roof panels. Idle cost = idle hours ÷ 8 × daily rate (tables 17 and 06). See D5.');
 fonte(s, 'system › Analysis R10 (Equipment) · tables 17 and 06 + B2–B6; idle cost = idle hours ÷ 8 × daily rate.');
 
+const NOMEF = { F10: 'Vale do Aço', F05: 'Coberturas Nordeste', F04: 'Metalúrgica Paraguaçu', F03: 'Britas Santa Luz', F02: 'Aços Bahia', F12: 'Preço Bom', F01: 'Concreteira Recôncavo', F06: 'Elétrica Dois de Julho', F07: 'Hidrotec', F08: 'Acabamentos Itapuã' };
 const fr = J.forn.slice().sort((a, b) => b.atraso_medio - a.atraso_medio).slice(0, 6);
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
 s.addText('Finding 4 · The process equipment supplier is 11 working days late on average', { placeholder: 'title' });
-s.addChart(pres.charts.BAR, [{ name: 'Average delivery delay (working days)', labels: fr.map(f => f.id_fornecedor), values: fr.map(f => +(+f.atraso_medio).toFixed(1)) }],
+s.addChart(pres.charts.BAR, [{ name: 'Average delivery delay (working days)', labels: fr.map(f => NOMEF[f.id_fornecedor] || f.id_fornecedor), values: fr.map(f => +(+f.atraso_medio).toFixed(1)) }],
   { x: 0.45, y: 1.05, w: 5.0, h: 3.85, barDir: 'bar', chartColors: [HX.accent3], showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.0', showLegend: false, valAxisHidden: true, catAxisOrientation: 'maxMin', ...chartBase });
-destaque(s, `${br(fr[0].atraso_medio, 1)} wd`, `average delay of ${fr[0].id_fornecedor} · ${fr[0].atrasados_hoje} orders overdue on 13/11`);
+destaque(s, `${br(fr[0].atraso_medio, 1)} wd`, `average delay of ${NOMEF[fr[0].id_fornecedor]} · ${fr[0].atrasados_hoje} orders overdue on 13/11`);
 linhas3(s, [['Cause', `${J.ped_tardios} orders placed later than the lead time; no expediting.`],
   ['Impact', '5 overdue orders block A24 and A28–A31; each critical-path day costs R$ 49.2k.'],
-  ['Action · owner', 'Weekly expediting and factory inspection at F10. Procurement.']]);
-notas(s, 'RAPHAEL', 45, 'F10 supplies the process equipment, more than 10 million in orders, and is 11 working days late on average. Today it has overdue orders for tanks, the sorting line, doors and sensors, which will become critical as soon as the floor is done.',
-  'F10 (R$ 10.3 M in orders). The A10 roof panels (F05) arrived 16 days after they were needed. Delay = delivery × promised date in working days (tables 18 and 11); lead time: table 08. See D6.');
+  ['Action · owner', 'Weekly follow-up and factory inspection at Vale do Aço. Procurement.']]);
+notas(s, 'RAPHAEL', 45, 'Vale do Aço is our process-equipment supplier. It has more than 10 million reais in orders, and it delivers 11 working days late on average. Today it has overdue orders for the tanks, the sorting line, the doors and the sensors. They will become critical as soon as the floor is done.',
+  'Vale do Aço = supplier code F10 in the system (R$ 10.3 M in orders). The A10 roof panels (F05) arrived 16 days after they were needed. Delay = delivery × promised date in working days (tables 18 and 11); lead time: table 08. See D6.');
 fonte(s, 'system › Analysis R9 (Delay by supplier) · table 18 (promised × delivered, working days from table 11), table 08 (lead time); B7.');
 
-const pp = J.ppc_sem.slice(-14);
+const pp = J.ppc_sem.slice(-17);   // mesmas semanas e cores do gráfico "Weekly PPC" do sistema
+const lbl = pp.map(x => x[0].slice(6)), pct = pp.map(x => +(x[1] * 100).toFixed(0));
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Findings' });
 s.addText(`Finding 5 · The weekly plan is no longer reliable: PPC fell from ${br(J.ppc.media_prim8 * 100, 0)}% to ${br(J.ppc.media_ult8 * 100, 0)}%`, { placeholder: 'title' });
-s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC', labels: pp.map(x => x[0].slice(6)), values: pp.map(x => +(x[1] * 100).toFixed(0)) }], options: { chartColors: [HX.accent2], barGapWidthPct: 60 } },
-  { type: pres.charts.LINE, data: [{ name: 'Target 80%', labels: pp.map(x => x[0].slice(6)), values: pp.map(() => 80) }], options: { chartColors: [HX.accent1], lineSize: 3, lineDataSymbol: 'none' } }],
-  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, catAxisTitle: 'Week (2026)', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
+s.addChart([{ type: pres.charts.BAR, data: [{ name: 'PPC ≥ 80%', labels: lbl, values: pct.map(v => v >= 80 ? v : 0) }, { name: 'PPC < 80%', labels: lbl, values: pct.map(v => v < 80 ? v : 0) }],
+    options: { barGrouping: 'stacked', chartColors: ['2E9E5B', '1F4D3A'], barGapWidthPct: 45 } },
+  { type: pres.charts.LINE, data: [{ name: 'Target 80%', labels: lbl, values: pct.map(() => 80) }], options: { chartColors: ['D4880F'], lineSize: 2.5, lineDataSymbol: 'none' } }],
+  { x: 0.45, y: 1.05, w: 5.0, h: 3.85, showLegend: true, legendPos: 'b', valAxisMaxVal: 100, valAxisMinVal: 0, showValue: false, catAxisTitle: 'Week (2026) · same chart as the system Dashboard', showCatAxisTitle: true, catAxisTitleFontSize: 10, ...chartBase });
 const cz = J.ppc.causas;
 destaque(s, `${br(J.ppc.media_prim8 * 100, 0)}% → ${br(J.ppc.media_ult8 * 100, 0)}%`, 'average PPC: first 8 × last 8 weeks (target 80%)');
 linhas3(s, [['Cause', `Work packages planned with open constraints (${J.restr_abertas} open constraints).`],
@@ -247,7 +250,7 @@ fonte(s, 'table 26 and Annex D (takt 1.234 s; capacity = units × available time
 // 13 · scenarios
 pres.addSection({ title: 'Decision' });
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decision' });
-s.addText('Recovering the schedule has the lowest total impact, with the risk concentrated on supplier F10', { placeholder: 'title' });
+s.addText('Recovering the schedule has the lowest total impact; the main risk is the process-equipment supplier', { placeholder: 'title' });
 const H = { fill: { color: HX.dk2 }, color: 'FFFFFF', bold: true, fontSize: 12, align: 'center', valign: 'middle' };
 const cel = (t, o = {}) => ({ text: String(t), options: { fontSize: 12, color: HX.dk1, align: 'center', valign: 'middle', ...o } });
 const rows = [[{ text: '', options: H }, { text: '1. Carry on as is', options: H }, { text: '2. Recover the schedule', options: { ...H, fill: { color: HX.accent5 } } }, { text: '3. Replan', options: H }],
@@ -262,23 +265,31 @@ s.addTable(rows, { x: 0.45, y: 1.05, w: 9.1, colW: [2.5, 2.2, 2.2, 2.2], rowH: 0
 s.addText('Total impact = extra cost + penalty + lost operating gain + site management beyond the baseline. Each working day recovered is worth R$ 49.2k; scenario 2 costs ≈ R$ 8k per day. wd = working days.',
   { x: 0.45, y: 4.45, w: 9.1, h: 0.5, fontSize: 12, color: C.text1, margin: 0, isTextBox: true });
 fonte(s, 'scripts/cenarios_custos.py (D2 network + progress at 13/11); cost assumptions detailed in D12.');
-notas(s, 'LÉO', 70, 'We compared three scenarios. Carrying on as is costs nothing now, but brings the penalty and the lost operating gain: R$ 1.81 million. Recovering the schedule costs R$ 266 thousand and has the lowest total impact. The risk lies with supplier F10: if it delays the tanks, we switch to scenario 3.', 'Total impact = extra cost + penalty + lost operating gain + site management beyond the baseline. Each working day is worth R$ 49.2k; scenario 2 costs ≈ R$ 8k per day. Workforce peak levelled at 161 with temporary facilities (D4).');
+notas(s, 'LÉO', 70, 'We compared three scenarios. Carrying on as is costs nothing now, but brings the penalty and the lost operating gain: R$ 1.81 million. Recovering the schedule costs R$ 266 thousand and has the lowest total impact. The risk lies with the process-equipment supplier: if it delays the tanks, we switch to scenario 3.', 'Total impact = extra cost + penalty + lost operating gain + site management beyond the baseline. Each working day is worth R$ 49.2k; scenario 2 costs ≈ R$ 8k per day. Workforce peak levelled at 161 with temporary facilities (D4).');
 
 // 14 · plan
 s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: 'Decision' });
 s.addText('Plan for the next four weeks', { placeholder: 'title' });
-const plano = [['Week 47', 'Finish A10 and release the floor in the cold-room area; mobilise the A12 night shift', 'Jair Bispo'],
-  ['Week 47', 'Expedite F10: tanks, sorting line, doors and sensors; order 2 extra tanks', 'Procurement'],
-  ['Week 48', '6-week lookahead; remove the constraints on A24, A28–A31', 'PPC coordination'],
-  ['Week 48', 'Return idle aerial platforms; replace MUN-01', 'Equipment eng.'],
-  ['Week 49', 'Start A23 (panels) 10 working days after the floor; hire the night crew for A26', 'Hélio Prado'],
-  ['Weekly', 'Batch inspections on the floor; PPC, IDP and IDC at the Friday committee', 'Quality + PPC']];
-s.addTable([[{ text: 'When', options: H }, { text: 'Action', options: H }, { text: 'Owner', options: H }], ...plano.map(r => [cel(r[0], { bold: true }), cel(r[1], { align: 'left' }), cel(r[2])])],
-  { x: 0.45, y: 1.05, w: 9.1, colW: [1.3, 5.6, 2.2], rowH: 0.44, border: { type: 'solid', pt: 0.5, color: 'C9CED6' }, fontFace: THEME.bodyFontFace });
-s.addText('Review point: if by mid-December F10 confirms a delay of more than 10 working days on the tanks, switch to scenario 3 and renegotiate the contract date.',
-  { x: 0.45, y: 4.42, w: 9.1, h: 0.5, fontSize: 12, italic: true, color: C.accent3, margin: 0, isTextBox: true });
+// três prioridades, sem códigos de atividade, na ordem em que se fala
+const prio = [
+  ['1', 'Recover the critical path', 'Weeks 47–49', ['Finish the roof and start the night shift on the floor', 'Pour the cold-room area first, then the panels and the refrigeration piping'], 'Owners: Jair Bispo, Hélio Prado'],
+  ['2', 'Secure supplies and equipment', 'Weeks 47–48', ['Follow the process-equipment supplier every week and order 2 extra tanks', 'Return idle platforms and replace the crane that keeps breaking down'], 'Owners: Procurement, Equipment eng.'],
+  ['3', 'Make the weekly plan reliable', 'Every week', ['Plan 6 weeks ahead: only tasks that are ready enter the plan', 'Inspect the floor during the work; check PPC, IDP and IDC every Friday'], 'Owners: PPC team, Quality']];
+prio.forEach(([n, tit, quando, itens, dono], i) => {
+  const x = 0.45 + i * 3.07, w = 2.9, y = 1.1;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 3.15, rectRadius: 0.08, fill: { color: HX.lt2 }, line: { color: 'D5DBD7', width: 0.75 }, objectName: 'priority ' + n });
+  s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: y + 0.2, w: 0.5, h: 0.5, fill: { color: HX.accent5 }, line: { color: HX.accent5 } });
+  s.addText(n, { x: x + 0.2, y: y + 0.2, w: 0.5, h: 0.5, fontSize: 18, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+  s.addText(quando, { x: x + 0.82, y: y + 0.22, w: w - 0.95, h: 0.46, fontSize: 11, color: HX.accent5, bold: true, valign: 'middle', margin: 0, isTextBox: true });
+  s.addText(tit, { x: x + 0.2, y: y + 0.82, w: w - 0.4, h: 0.62, fontFace: THEME.headFontFace, fontSize: 15, bold: true, color: HX.dk2, valign: 'top', margin: 0, isTextBox: true });
+  s.addText(itens.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < itens.length - 1 } })),
+    { x: x + 0.2, y: y + 1.48, w: w - 0.35, h: 1.25, fontSize: 12, color: HX.dk1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true });
+  s.addText(dono, { x: x + 0.2, y: y + 2.75, w: w - 0.35, h: 0.3, fontSize: 10.5, italic: true, color: '5F6B66', margin: 0, isTextBox: true });
+});
+s.addText('Review point in mid-December: if the tank supplier is still more than 10 working days late, we switch to scenario 3.',
+  { x: 0.45, y: 4.42, w: 9.1, h: 0.45, fontSize: 12.5, bold: true, color: C.accent3, margin: 0, isTextBox: true });
 fonte(s, 'group decision based on findings 1 to 7 and scenario 2.');
-notas(s, 'LÉO', 50, 'In practice, the plan for the next four weeks: finish the roof and release the floor in the cold-room area, expedite F10, run the six-week lookahead and return the idle equipment. Each action has an owner. And a review point: if F10 confirms a delay on the tanks, we change scenario.', 'Night crew hiring: D7. Weekly control of PPC, IDP and IDC at the Friday committee: D11.');
+notas(s, 'LÉO', 35, 'Our plan for the next four weeks has three priorities. First, we recover the critical path: we finish the roof and start the night shift on the floor. Second, we secure the supplies and the equipment: we follow the process-equipment supplier every week and we order the extra tanks. Third, we make the weekly plan reliable again, and we check the results every Friday. And if the tank supplier is still late in mid-December, we switch to scenario 3.', 'Detail by week: W47 finish the roof (A10), release the floor in the cold-room area, start the A12 night shift (Jair Bispo); follow the process-equipment supplier (tanks, sorting line, doors, sensors) and order 2 tanks (Procurement). W48 6-week lookahead, remove constraints on A24, A28–A31 (PPC coordination); return idle aerial platforms, replace crane MUN-01 (Equipment eng.). W49 start cold-room panels A23 10 working days after the floor, hire the A26 night crew (Hélio Prado). Weekly: batch inspections on the floor, PPC/IDP/IDC at the Friday committee (Quality + PPC). Night crew: D7; weekly control: D11.');
 
 // 15 · closing
 s = pres.addSlide({ masterName: 'CAPA', sectionTitle: 'Decision' });
